@@ -7,7 +7,6 @@ describe('Redis integration (testcontainers)', () => {
   let redis: Redis;
 
   beforeAll(async () => {
-    process.env.TESTCONTAINERS_RYUK_DISABLED = 'true';
     container = await new RedisContainer('redis:7-alpine').start();
     redis = new Redis({
       host: container.getHost(),

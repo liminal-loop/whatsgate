@@ -62,7 +62,6 @@ describe('Critical REST flows (e2e, db+redis testcontainers)', () => {
   let mockWebhookDeliveries: Array<{ headers: Record<string, string>; body: Record<string, unknown> }> = [];
 
   beforeAll(async () => {
-    process.env.TESTCONTAINERS_RYUK_DISABLED = 'true';
     postgresContainer = await new PostgreSqlContainer('postgres:16-alpine').start();
     redisContainer = await new RedisContainer('redis:7-alpine').start();
 
