@@ -257,7 +257,7 @@ jobs:
         uses: zgosalvez/github-actions-report-lcov@eda775f552bfb2bffbdedea26f19dfb8c24a1648 # v4
         if: always()
         with:
-          coverage-files: artifacts/ci/**/lcov.info
+          coverage-files: artifacts/ci/unit-artifacts/coverage/unit/lcov.info
           artifact-name: code-coverage-report
           github-token: ${{ secrets.GITHUB_TOKEN }}
           update-comment: true
