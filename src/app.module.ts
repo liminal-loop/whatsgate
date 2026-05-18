@@ -22,10 +22,8 @@ import { CacheModule } from './common/cache';
 import { StorageModule } from './common/storage/storage.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { StatusModule } from './modules/status/status.module';
-import { CatalogModule } from './modules/catalog/catalog.module';
 import { HooksModule } from './core/hooks';
 import { PluginsModule } from './core/plugins';
-import { PluginsApiModule } from './modules/plugins/plugins.module';
 
 // Only import QueueModule if explicitly enabled to avoid Redis connection errors
 const queueModules: Array<Type | DynamicModule> = [];
@@ -149,8 +147,6 @@ if (process.env.QUEUE_ENABLED === 'true') {
     ChannelModule, // Phase 3: Channels/Newsletter
     StatsModule, // Phase 3: Statistics API
     StatusModule, // Phase 3: Status/Stories API
-    CatalogModule, // Phase 3: Catalog API (WhatsApp Business)
-    PluginsApiModule, // Phase 5: Plugins API
   ],
 })
 export class AppModule {}

@@ -1,6 +1,14 @@
 import { Controller, Get, Post, Delete, Param, Body, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiQuery } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiProperty, ApiQuery } from '@nestjs/swagger';
+import { IsNotEmpty, IsString } from 'class-validator';
 import { SessionService } from '../session/session.service';
+
+class SubscribeChannelDto {
+  @ApiProperty({ description: 'Channel invite code (from channel link)', example: 'ABC123xyz' })
+  @IsString()
+  @IsNotEmpty()
+  inviteCode: string;
+}
 
 @ApiTags('channels')
 @Controller('sessions/:sessionId/channels')
@@ -67,24 +75,12 @@ export class ChannelController {
   @Post('subscribe')
   @ApiOperation({ summary: 'Subscribe to a channel using invite code' })
   @ApiParam({ name: 'sessionId', description: 'Session ID' })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        inviteCode: {
-          type: 'string',
-          description: 'Channel invite code (from channel link)',
-          example: 'ABC123xyz',
-        },
-      },
-      required: ['inviteCode'],
-    },
-  })
+  @ApiBody({ type: SubscribeChannelDto })
   @ApiResponse({
     status: 201,
     description: 'Successfully subscribed to channel',
   })
-  async subscribe(@Param('sessionId') sessionId: string, @Body() body: { inviteCode: string }) {
+  async subscribe(@Param('sessionId') sessionId: string, @Body() body: SubscribeChannelDto) {
     const engine = this.getEngine(sessionId);
     return engine.subscribeToChannel(body.inviteCode);
   }

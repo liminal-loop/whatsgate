@@ -10,13 +10,12 @@
 
 ## Summary
 
-WhatsGate includes operational APIs for infrastructure inspection/config export/import/storage migration, Socket.IO real-time events gateway, plugin management, runtime settings, statistics, audit listing, and health probes.
+WhatsGate includes operational APIs for infrastructure inspection/config export/import/storage migration, Socket.IO real-time events gateway, runtime settings, statistics, audit listing, and health probes.
 
 ## Source of Truth
 
 - `src/modules/infra/infra.controller.ts`
 - `src/modules/events/events.gateway.ts`
-- `src/modules/plugins/plugins.controller.ts`
 - `src/modules/settings/settings.controller.ts`
 - `src/modules/stats/stats.controller.ts`
 - `src/modules/health/health.controller.ts`
@@ -37,8 +36,6 @@ WhatsGate includes operational APIs for infrastructure inspection/config export/
   - `GET /infra/storage/export`
   - `POST /infra/storage/import`
 - Events WebSocket namespace: `/events` with subscribe/unsubscribe/ping message protocol.
-- Plugins:
-  - list/get/enable/disable/config update/health check.
 - Settings:
   - get/update runtime settings snapshot.
 - Stats:

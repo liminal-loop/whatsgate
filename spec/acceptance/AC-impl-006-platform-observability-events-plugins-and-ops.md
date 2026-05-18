@@ -13,5 +13,4 @@
 | AC-001 | Infra visibility | Status/engine/health endpoints provide runtime infrastructure snapshot | infra controller |
 | AC-002 | Data/storage migration APIs | Export/import endpoints process data and storage with safeguards | infra controller |
 | AC-003 | WebSocket auth/subscriptions | Valid API key required; subscribe/unsubscribe/ping protocol functions | events gateway |
-| AC-004 | Plugin lifecycle endpoints | List/get/enable/disable/config/health endpoints are available | plugins controller |
-| AC-005 | Ops telemetry endpoints | Stats/settings/health/audit endpoints are accessible per guard rules | respective modules |
+| AC-004 | Ops telemetry endpoints | Stats/settings/health/audit endpoints are accessible per guard rules | respective modules |
