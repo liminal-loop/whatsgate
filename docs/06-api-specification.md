@@ -33,7 +33,7 @@ X-Request-ID: optional-tracking-id (recommended)
   "meta": {
     "timestamp": "2025-02-02T10:00:00.000Z",
     "requestId": "550e8400-e29b-41d4-a716-446655440000",
-    "version": "0.1.0"
+    "version": "0.0.1"
   }
 }
 ```
@@ -1078,7 +1078,7 @@ GET /health/detailed
 ```json
 {
   "status": "ok",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "uptime": 3600,
   "timestamp": "2026-02-02T10:30:00Z",
   "checks": {

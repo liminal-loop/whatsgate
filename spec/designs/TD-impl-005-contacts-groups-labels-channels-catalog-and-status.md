@@ -1,23 +1,18 @@
-# TD-impl-005 - Contacts, Groups, Labels, Channels, Status APIs (As-Built)
+﻿# TD-impl-005 - Contacts, Groups, Labels, Channels, and Status APIs (Stub)
 
-## Metadata
+## Status
 
+Archived as lightweight traceability stub.
+
+## Design Record Location
+
+Design-level implementation details are maintained in:
+- ./docs/06-api-specification.md
+- ./docs/09-testing-strategy.md
+
+## Traceability
+
+- Related Spec ID: SPEC-impl-005
 - Design ID: TD-impl-005
-- Spec ID: SPEC-impl-005
-- Status: Implemented
-- Verified: 2026-05-18
+- Related Acceptance ID: AC-impl-005
 
-## Design Overview
-
-Domain controllers expose session-scoped WhatsApp capabilities by delegating to engine abstractions through `SessionService` and module services.
-
-## Key Components
-
-- `ContactController`, `GroupController`, `LabelController`, `ChannelController`.
-- `StatusController` + `StatusService`.
-
-## Execution Model
-
-- Controllers resolve engine by session.
-- Operations fail when session engine is not available.
-- Responses are direct engine/service results with lightweight wrappers.

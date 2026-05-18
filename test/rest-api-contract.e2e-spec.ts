@@ -238,7 +238,7 @@ describe('REST API contract', () => {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('WhatsGate API')
       .setDescription('Open Source WhatsApp API Gateway - Free, Self-Hosted HTTP API')
-      .setVersion('0.1.0')
+      .setVersion('0.0.1')
       .addApiKey({ type: 'apiKey', name: 'X-API-Key', in: 'header' }, 'X-API-Key')
       .addSecurityRequirements('X-API-Key')
       .build();
@@ -264,7 +264,7 @@ describe('REST API contract', () => {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('WhatsGate API')
       .setDescription('Open Source WhatsApp API Gateway - Free, Self-Hosted HTTP API')
-      .setVersion('0.1.0')
+      .setVersion('0.0.1')
       .addApiKey({ type: 'apiKey', name: 'X-API-Key', in: 'header' }, 'X-API-Key')
       .addSecurityRequirements('X-API-Key')
       .build();

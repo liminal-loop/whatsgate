@@ -1,55 +1,23 @@
-# SPEC-impl-005 - Contacts, Groups, Labels, Channels and Status APIs (Implemented)
+﻿# SPEC-impl-005 - Contacts, Groups, Labels, Channels, and Status APIs (Stub)
 
-## Metadata
+## Status
 
-- Spec ID: SPEC-impl-005
-- Title: Extended WhatsApp domain APIs
-- Status: Implemented
-- Type: Reverse-engineered from source
-- Last Verified Against Source: 2026-05-18
+Archived as lightweight traceability stub.
 
-## Summary
+## Why This File Is A Stub
 
-The API exposes multiple domain modules over active sessions: contacts, groups, labels, channels/newsletters, and WhatsApp status operations.
+This implemented pack was converted to a stub to avoid duplicating long-lived runtime behavior across docs/ and spec/.
+The canonical source for current behavior is the documentation set under docs/ and the automated tests.
 
-## Source of Truth
+## Canonical References
 
-- `src/modules/contact/contact.controller.ts`
-- `src/modules/group/group.controller.ts`
-- `src/modules/label/label.controller.ts`
-- `src/modules/channel/channel.controller.ts`
-- `src/modules/status/status.controller.ts`
+- ./docs/06-api-specification.md
+- ./docs/09-testing-strategy.md
+- ./test/rest-api-contract.e2e-spec.ts
 
-## Implemented API Surface (Highlights)
+## Traceability
 
-- Contacts:
-  - `GET /sessions/:sessionId/contacts`
-  - `GET /sessions/:sessionId/contacts/:contactId`
-  - `GET /sessions/:sessionId/contacts/check/:number`
-  - `GET /sessions/:sessionId/contacts/:contactId/profile-picture`
-  - `POST /sessions/:sessionId/contacts/:contactId/block`
-  - `DELETE /sessions/:sessionId/contacts/:contactId/block`
-- Groups:
-  - CRUD-like operations for group details, participants, subject/description updates, leave, invite code get/revoke.
-- Labels:
-  - Label listing/details and add/remove labels on chat.
-- Channels:
-  - List/get/subscription/unsubscription and message retrieval.
-- Status:
-  - Read statuses, read contact statuses, post text/image/video status, delete own status.
+- Original Spec ID: SPEC-impl-005
+- Related Design ID: TD-impl-005
+- Related Acceptance ID: AC-impl-005
 
-## Implemented Behavior
-
-- All modules resolve engines through session context; non-started sessions fail.
-- Controllers delegate directly to engine-backed methods for WhatsApp operations.
-- Domain responses are mostly pass-through wrappers from engine/service results.
-
-## Security and Access
-
-- API key auth applies globally except explicitly public endpoints.
-- Some domain controllers rely on global guard without additional role decorator granularity.
-
-## Known Constraints
-
-- Certain capabilities (labels/channels/status) depend on WhatsApp account type and engine support.
-- Error handling in some controllers throws generic errors when session/target not found.

@@ -54,7 +54,6 @@ DATABASE_SYNCHRONIZE=false
 
 # Redis & Queue (disabled by default)
 REDIS_ENABLED=false
-QUEUE_ENABLED=false
 
 # Storage (Local filesystem)
 STORAGE_TYPE=local
@@ -125,20 +124,29 @@ async function bootstrap() {
   );
 
   // CORS Configuration (Phase 3 Security Audit)
-  const allowedOrigins = process.env.CORS_ORIGINS?.split(',').map(o => o.trim()) || ['*'];
+  const configuredOrigins =
+    process.env.CORS_ORIGINS?.split(',')
+      .map(origin => origin.trim())
+      .filter(Boolean) ?? [];
+  const allowedOrigins =
+    configuredOrigins.length > 0
+      ? configuredOrigins
+      : process.env.NODE_ENV === 'production'
+        ? []
+        : ['http://localhost:2785', 'http://localhost:3000', 'http://localhost:5173'];
+
   app.enableCors({
     origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
       // Allow requests with no origin (mobile apps, Postman, server-to-server)
       if (!origin) return callback(null, true);
 
-      // Check if wildcard or origin matches
-      if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+      if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS'));
       }
     },
-    credentials: true,
+    credentials: false,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'X-API-Key', 'Authorization', 'X-Request-ID'],
     exposedHeaders: ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset'],

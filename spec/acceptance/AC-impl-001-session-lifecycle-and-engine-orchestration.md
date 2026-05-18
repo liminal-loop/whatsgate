@@ -1,17 +1,18 @@
-# AC-impl-001 - Session Lifecycle and Engine Orchestration (As-Built)
+﻿# AC-impl-001 - Session Lifecycle and Engine Orchestration (Stub)
 
-## Metadata
+## Status
 
-- AC ID: AC-impl-001
-- Spec ID: SPEC-impl-001
-- Status: Implemented baseline
+Archived as lightweight traceability stub.
 
-## Acceptance Matrix
+## Acceptance Evidence Location
 
-| AC ID | Scenario | Expected Result | Validation Source |
-|------|----------|-----------------|-------------------|
-| AC-001 | Create unique session | Session persisted with created status | Controller/service behavior |
-| AC-002 | Start session | Engine initialized and status transitions occur | SessionService callbacks |
-| AC-003 | Stop/delete session | Engine destroyed and state cleaned up | SessionService lifecycle methods |
-| AC-004 | Get QR for auth | QR endpoint returns current QR payload | Session controller + service |
-| AC-005 | Startup reset | Active-like statuses reset to disconnected | `onModuleInit` implementation |
+Acceptance evidence is maintained in:
+- ./docs/09-testing-strategy.md
+- ./test/rest-api-contract.e2e-spec.ts
+
+## Traceability
+
+- Related Spec ID: SPEC-impl-001
+- Related Design ID: TD-impl-001
+- Acceptance ID: AC-impl-001
+

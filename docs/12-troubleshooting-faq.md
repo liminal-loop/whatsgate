@@ -1,4 +1,4 @@
-# 12 - Troubleshooting & FAQ
+﻿# 12 - Troubleshooting & FAQ
 
 ## 12.1 Quick Diagnostics
 
@@ -17,11 +17,11 @@ curl -H "X-API-Key: $API_KEY" \
   http://localhost:2785/api/sessions/{sessionId}/health
 
 # Check all services
-docker compose ps
-docker compose logs --tail=50
+systemctl status whatsgate --no-pager
+journalctl -u whatsgate -n 50 --no-pager
 
 # System resources
-docker stats whatsgate
+ps -eo pid,%mem,%cpu,cmd --sort=-%mem | head
 ```
 
 ### Diagnostic Flowchart
@@ -33,7 +33,7 @@ flowchart TD
     Q1 -->|Yes| Q2{Session connected?}
 
     A1 --> A1a{Container running?}
-    A1a -->|No| FIX1[docker compose up -d]
+    A1a -->|No| FIX1[sudo systemctl restart whatsgate]
     A1a -->|Yes| A1b[Check logs for errors]
 
     Q2 -->|No| A2{QR scanned?}
@@ -51,11 +51,11 @@ flowchart TD
 
 ## 12.2 Connection Issues
 
-### Issue: Container Won't Start
+### Issue: Service Won't Start
 
 **Symptoms:**
-- `docker compose up` fails
-- Container exits immediately
+- service startup command fails
+- process exits immediately
 - "Port already in use" error
 
 **Solutions:**
@@ -69,14 +69,14 @@ netstat -tlnp | grep 3000
 # Kill process using port
 kill -9 $(lsof -t -i:2785)
 
-# Check Docker logs
-docker compose logs whatsgate
+# Check service logs
+journalctl -u whatsgate --no-pager
 
 # Common fixes
-docker compose down --volumes  # Reset volumes
-docker system prune -f         # Clean up Docker
-docker compose pull            # Get latest image
-docker compose up -d
+sudo systemctl stop whatsgate  # Reset volumes
+sudo apt autoremove -y         # Clean up unused packages
+git pull --ff-only             # Pull latest code
+sudo systemctl restart whatsgate
 ```
 
 ### Issue: Session Won't Connect
@@ -94,7 +94,7 @@ curl -H "X-API-Key: $API_KEY" \
   http://localhost:2785/api/sessions/{sessionId}
 
 # Check WhatsApp engine logs
-docker compose logs whatsgate 2>&1 | grep -i "whatsapp\|puppeteer\|browser"
+journalctl -u whatsgate --no-pager | grep -i "whatsapp\|puppeteer\|browser"
 
 # Check auth folder
 ls -la ./data/.wwebjs_auth/session-{sessionId}/
@@ -113,11 +113,11 @@ ls -la ./data/.wwebjs_auth/session-{sessionId}/
 ```bash
 # Clear auth and restart
 rm -rf ./data/.wwebjs_auth/session-{sessionId}
-docker compose restart whatsgate
+sudo systemctl restart whatsgate
 
 # If using proxy
 export PROXY_URL=http://proxy:8080
-docker compose up -d
+sudo systemctl restart whatsgate
 ```
 
 ### Issue: Frequent Disconnections
@@ -222,7 +222,7 @@ curl -H "X-API-Key: $API_KEY" \
 # Check file size limit
 echo $MAX_FILE_SIZE  # Default: 16MB
 
-# Increase limit in docker-compose.yml
+# Increase limit in .env and service manager config
 environment:
   - MAX_FILE_SIZE=64mb
   - UPLOAD_TIMEOUT=60000
@@ -301,7 +301,7 @@ webhook:
 
 ```bash
 # Check memory usage
-docker stats whatsgate --no-stream
+ps -o pid,%mem,%cpu,cmd -C node
 
 # Check per-session memory
 curl -H "X-API-Key: $API_KEY" \
@@ -313,7 +313,7 @@ curl -H "X-API-Key: $API_KEY" \
 **Solutions:**
 
 ```yaml
-# docker-compose.yml - Set memory limits
+# .env and service manager config - Set memory limits
 services:
   whatsgate:
     deploy:
@@ -406,10 +406,10 @@ cache:
 DATABASE_POOL_SIZE=20
 
 # Check active connections
-docker compose exec postgres psql -U whatsgate -c "SELECT count(*) FROM pg_stat_activity;"
+psql -U whatsgate -d whatsgate -c "SELECT count(*) FROM pg_stat_activity;"
 
 # Check max connections setting
-docker compose exec postgres psql -U whatsgate -c "SHOW max_connections;"
+psql -U whatsgate -d whatsgate -c "SHOW max_connections;"
 ```
 
 ### Issue: Database Migration Failed
@@ -421,7 +421,7 @@ docker compose exec postgres psql -U whatsgate -c "SHOW max_connections;"
 
 **Solutions:**
 
-> **Note (v1):** WhatsGate v1 uses TypeORM `synchronize: true` — the schema is updated automatically on startup. Migration scripts are not required in v1. The commands below apply when you have switched off synchronize mode.
+> **Note (v1):** WhatsGate v1 uses TypeORM `synchronize: true` â€” the schema is updated automatically on startup. Migration scripts are not required in v1. The commands below apply when you have switched off synchronize mode.
 
 ```bash
 # Check migration status
@@ -440,7 +440,7 @@ npm run migration:revert
 npm run schema:sync
 ```
 
-## 12.6 Docker Issues
+## 12.6 Runtime Host Issues
 
 ### Issue: Volume Permissions
 
@@ -458,8 +458,8 @@ ls -la ./data/
 # Fix ownership (use your user ID)
 sudo chown -R $(id -u):$(id -g) ./data/
 
-# Or use Docker's user mapping
-# docker-compose.yml
+# Or use explicit ownership mapping in your service setup
+# .env and service manager config
 services:
   whatsgate:
     user: "1000:1000"  # Your UID:GID
@@ -475,13 +475,13 @@ services:
 **Solutions:**
 
 ```yaml
-# docker-compose.yml - Ensure proper networking
+# .env and service manager config - Ensure proper networking
 services:
   whatsgate:
     networks:
       - whatsgate-network
     extra_hosts:
-      - "host.docker.internal:host-gateway"  # Access host from container
+      - "host.internal:127.0.0.1"  # Access host-bound services
 
   postgres:
     networks:
@@ -493,9 +493,9 @@ networks:
 ```
 
 ```bash
-# Test connectivity from container
-docker exec whatsgate ping postgres
-docker exec whatsgate curl http://host.docker.internal:8080
+# Test connectivity from host
+ ping postgres
+ curl http://127.0.0.1:8080
 ```
 
 ## 12.7 Frequently Asked Questions
@@ -702,7 +702,7 @@ available_events:
 ### Before Asking for Help
 
 1. **Check this FAQ** - Most common issues are covered
-2. **Check logs** - `docker compose logs whatsgate --tail=100`
+2. **Check logs** - `journalctl -u whatsgate -n 100 --no-pager`
 3. **Try basic troubleshooting** - Restart, clear cache, etc.
 4. **Search GitHub issues** - Your issue might be already reported
 
@@ -713,7 +713,7 @@ When creating GitHub issue, include:
 ```markdown
 ## Environment
 - WhatsGate version: x.x.x
-- Docker version: x.x.x
+- Runtime version: x.x.x
 - OS: Ubuntu 22.04 / macOS / Windows
 - Database: PostgreSQL
 - Sessions count: X
@@ -739,7 +739,7 @@ When creating GitHub issue, include:
 
 ## Configuration
 ```yaml
-# Sanitized docker-compose.yml or .env
+# Sanitized .env and service manager config or .env
 ```
 ```
 
@@ -753,6 +753,7 @@ When creating GitHub issue, include:
 
 <div align="center">
 
-[← 11 - Operational Runbooks](./11-operational-runbooks.md) · [Documentation Index](./README.md) · [Next: 13 - Horizontal Scaling Guide →](./13-horizontal-scaling.md)
+[â† 11 - Operational Runbooks](./11-operational-runbooks.md) Â· [Documentation Index](./README.md) Â· [Next: 13 - Horizontal Scaling Guide â†’](./13-horizontal-scaling.md)
 
 </div>
+

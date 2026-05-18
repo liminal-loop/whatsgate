@@ -1,5 +1,6 @@
 export default () => ({
   port: parseInt(process.env.PORT || '2785', 10),
+  redisEnabled: process.env.REDIS_ENABLED === 'true',
 
   // Redis configuration
   redis: {
@@ -10,12 +11,18 @@ export default () => ({
 
   // Queue configuration
   queue: {
-    enabled: process.env.QUEUE_ENABLED === 'true',
+    enabled:
+      process.env.QUEUE_ENABLED !== undefined
+        ? process.env.QUEUE_ENABLED === 'true'
+        : process.env.REDIS_ENABLED === 'true',
   },
 
   // Cache configuration
   cache: {
-    enabled: process.env.CACHE_ENABLED === 'true',
+    enabled:
+      process.env.CACHE_ENABLED !== undefined
+        ? process.env.CACHE_ENABLED === 'true'
+        : process.env.REDIS_ENABLED === 'true',
   },
 
   // Main Database configuration (PostgreSQL)
@@ -35,7 +42,7 @@ export default () => ({
 
   // WhatsApp engine configuration
   engine: {
-    type: process.env.ENGINE_TYPE || 'whatsapp-web.js',
+    type: 'whatsapp-web.js',
     puppeteer: {
       headless: process.env.PUPPETEER_HEADLESS !== 'false',
       args: (process.env.PUPPETEER_ARGS || '--no-sandbox,--disable-setuid-sandbox').split(','),
@@ -54,14 +61,17 @@ export default () => ({
   api: {
     rateLimit: {
       // Short burst protection: 10 requests per second
-      shortTtl: parseInt(process.env.RATE_LIMIT_SHORT_TTL || '1000', 10),
-      shortLimit: parseInt(process.env.RATE_LIMIT_SHORT_LIMIT || '10', 10),
+      shortTtl: parseInt(process.env.RATE_LIMIT_SHORT_TTL || process.env.API_RATE_LIMIT_SHORT_TTL || '1000', 10),
+      shortLimit: parseInt(process.env.RATE_LIMIT_SHORT_LIMIT || process.env.API_RATE_LIMIT_SHORT_LIMIT || '10', 10),
       // Medium protection: 100 requests per minute
-      mediumTtl: parseInt(process.env.RATE_LIMIT_MEDIUM_TTL || '60000', 10),
-      mediumLimit: parseInt(process.env.RATE_LIMIT_MEDIUM_LIMIT || '100', 10),
+      mediumTtl: parseInt(process.env.RATE_LIMIT_MEDIUM_TTL || process.env.API_RATE_LIMIT_MEDIUM_TTL || '60000', 10),
+      mediumLimit: parseInt(
+        process.env.RATE_LIMIT_MEDIUM_LIMIT || process.env.API_RATE_LIMIT_MEDIUM_LIMIT || '100',
+        10,
+      ),
       // Long protection: 1000 requests per hour
-      longTtl: parseInt(process.env.RATE_LIMIT_LONG_TTL || '3600000', 10),
-      longLimit: parseInt(process.env.RATE_LIMIT_LONG_LIMIT || '1000', 10),
+      longTtl: parseInt(process.env.RATE_LIMIT_LONG_TTL || process.env.API_RATE_LIMIT_LONG_TTL || '3600000', 10),
+      longLimit: parseInt(process.env.RATE_LIMIT_LONG_LIMIT || process.env.API_RATE_LIMIT_LONG_LIMIT || '1000', 10),
     },
   },
 

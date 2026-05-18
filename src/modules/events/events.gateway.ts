@@ -25,7 +25,7 @@ import { SUBSCRIBABLE_EVENTS, buildRoomName } from './dto/ws-messages.dto';
 
 @WebSocketGateway({
   cors: {
-    origin: '*', // In production, restrict this
+    origin: true,
   },
   namespace: '/events',
 })
@@ -37,13 +37,51 @@ export class EventsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
 
   constructor(private readonly authService: AuthService) {}
 
+  private getAllowedOrigins(): string[] {
+    const configuredOrigins =
+      process.env.CORS_ORIGINS?.split(',')
+        .map(origin => origin.trim())
+        .filter(Boolean) ?? [];
+
+    if (configuredOrigins.length > 0) {
+      return configuredOrigins;
+    }
+
+    return process.env.NODE_ENV === 'production'
+      ? []
+      : ['http://localhost:2785', 'http://localhost:3000', 'http://localhost:5173'];
+  }
+
+  private isOriginAllowed(origin: string | undefined): boolean {
+    if (!origin) {
+      return true;
+    }
+
+    const allowedOrigins = this.getAllowedOrigins();
+    if (allowedOrigins.length === 0) {
+      return false;
+    }
+
+    return allowedOrigins.includes(origin);
+  }
+
   afterInit() {
     this.logger.log('WebSocket Gateway initialized');
   }
 
   async handleConnection(client: Socket) {
-    // Extract API key from header or query param
-    const apiKey = (client.handshake.headers['x-api-key'] as string) || (client.handshake.query.apiKey as string);
+    const requestOrigin = client.handshake.headers.origin;
+    if (!this.isOriginAllowed(requestOrigin)) {
+      this.logger.warn(`Client ${client.id} rejected: Origin not allowed`, {
+        origin: requestOrigin,
+      });
+      client.emit('message', this.createError('FORBIDDEN_ORIGIN', 'Origin not allowed'));
+      client.disconnect();
+      return;
+    }
+
+    // Extract API key from header only to avoid query-string credential leaks.
+    const apiKey = client.handshake.headers['x-api-key'] as string | undefined;
 
     if (!apiKey) {
       this.logger.warn(`Client ${client.id} rejected: No API key provided`);

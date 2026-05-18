@@ -152,6 +152,56 @@ interface MigrationTables {
 export class InfraController {
   private readonly logger = createLogger('InfraController');
 
+  private redactSensitiveHeaders(headers: string | Record<string, string>): Record<string, string> {
+    const parsed =
+      typeof headers === 'string'
+        ? (() => {
+            try {
+              return JSON.parse(headers) as Record<string, string>;
+            } catch {
+              return {};
+            }
+          })()
+        : headers;
+
+    const redacted: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed || {})) {
+      if (/authorization|api[-_]?key|token|secret|password|cookie/i.test(key)) {
+        redacted[key] = '[REDACTED]';
+      } else {
+        redacted[key] = value;
+      }
+    }
+
+    return redacted;
+  }
+
+  private restoreSensitiveValue(value: string | null): string | null {
+    return value === '[REDACTED]' ? null : value;
+  }
+
+  private restoreHeaders(headers: string | Record<string, string>): Record<string, string> {
+    const parsed =
+      typeof headers === 'string'
+        ? (() => {
+            try {
+              return JSON.parse(headers) as Record<string, string>;
+            } catch {
+              return {};
+            }
+          })()
+        : headers;
+
+    const restored: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed || {})) {
+      if (value !== '[REDACTED]') {
+        restored[key] = value;
+      }
+    }
+
+    return restored;
+  }
+
   constructor(
     private readonly configService: ConfigService,
     @InjectDataSource('main')
@@ -250,7 +300,6 @@ export class InfraController {
       // Redis / Queue
       envLines.push('# Redis / Queue System');
       envLines.push(`REDIS_ENABLED=${config.redis?.enabled ? 'true' : 'false'}`);
-      envLines.push(`QUEUE_ENABLED=${config.queue?.enabled ? 'true' : 'false'}`);
       if (config.redis?.enabled) {
         envLines.push(`REDIS_HOST=${sanitizeEnvValue(config.redis.host || 'localhost')}`);
         envLines.push(`REDIS_PORT=${sanitizeEnvValue(config.redis.port || '6379')}`);
@@ -337,7 +386,7 @@ export class InfraController {
   }
 
   @Get('export-data')
-  @RequireRole(ApiKeyRole.OPERATOR)
+  @RequireRole(ApiKeyRole.ADMIN)
   @ApiOperation({ summary: 'Export all data from Data DB for migration' })
   @ApiResponse({ status: 200, description: 'Exported data as JSON' })
   async exportData(): Promise<{
@@ -368,13 +417,29 @@ export class InfraController {
       this.logger.debug('Message batches table not available for export', { error: String(error) });
     }
 
+    const sanitizedSessions = sessions.map(session => ({
+      ...session,
+      proxyUrl: session.proxyUrl ? '[REDACTED]' : null,
+    }));
+
+    const sanitizedWebhooks = webhooks.map(webhook => ({
+      ...webhook,
+      secret: webhook.secret ? '[REDACTED]' : null,
+      headers: this.redactSensitiveHeaders(webhook.headers),
+    }));
+
     return {
       exportedAt: new Date().toISOString(),
       dataDbType: this.configService.get<string>('database.type', 'postgres'),
-      tables: { sessions, webhooks, messages, messageBatches },
+      tables: {
+        sessions: sanitizedSessions,
+        webhooks: sanitizedWebhooks,
+        messages,
+        messageBatches,
+      },
       counts: {
-        sessions: sessions.length,
-        webhooks: webhooks.length,
+        sessions: sanitizedSessions.length,
+        webhooks: sanitizedWebhooks.length,
         messages: messages.length,
         messageBatches: messageBatches.length,
       },
@@ -437,7 +502,7 @@ export class InfraController {
                 session.phone,
                 session.pushName,
                 typeof session.config === 'string' ? session.config : JSON.stringify(session.config || {}),
-                session.proxyUrl,
+                this.restoreSensitiveValue(session.proxyUrl),
                 session.proxyType,
                 session.connectedAt,
                 session.lastActiveAt,
@@ -466,8 +531,8 @@ export class InfraController {
                 webhook.sessionId,
                 webhook.url,
                 typeof webhook.events === 'string' ? webhook.events : JSON.stringify(webhook.events || []),
-                webhook.secret,
-                typeof webhook.headers === 'string' ? webhook.headers : JSON.stringify(webhook.headers || {}),
+                this.restoreSensitiveValue(webhook.secret),
+                JSON.stringify(this.restoreHeaders(webhook.headers)),
                 webhook.active,
                 webhook.retryCount,
                 webhook.lastTriggeredAt,

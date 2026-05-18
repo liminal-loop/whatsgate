@@ -1,52 +1,24 @@
-# SPEC-impl-004 - Webhooks, Queue Dispatch, Idempotency and Hook Pipeline (Implemented)
+﻿# SPEC-impl-004 - Webhooks, Queue Dispatch, Idempotency, and Hooks (Stub)
 
-## Metadata
+## Status
 
-- Spec ID: SPEC-impl-004
-- Title: Session webhooks with queue-aware dispatch and idempotency
-- Status: Implemented
-- Type: Reverse-engineered from source
-- Last Verified Against Source: 2026-05-18
+Archived as lightweight traceability stub.
 
-## Summary
+## Why This File Is A Stub
 
-Webhook delivery is implemented per session with CRUD, test delivery, optional queue-backed dispatch, idempotency and delivery IDs, signature support, and plugin hook integration.
+This implemented pack was converted to a stub to avoid duplicating long-lived runtime behavior across docs/ and spec/.
+The canonical source for current behavior is the documentation set under docs/ and the automated tests.
 
-## Source of Truth
+## Canonical References
 
-- `src/modules/webhook/webhook.controller.ts`
-- `src/modules/webhook/webhooks-list.controller.ts`
-- `src/modules/webhook/webhook.service.ts`
-- `src/modules/queue/processors/webhook.processor.ts`
-- `src/modules/webhook/utils/idempotency.util.ts`
+- ./docs/06-api-specification.md
+- ./docs/09-testing-strategy.md
+- ./docs/19-plugin-architecture.md
+- ./test/rest-api-contract.e2e-spec.ts
 
-## Implemented API Surface
+## Traceability
 
-- `POST /sessions/:sessionId/webhooks`
-- `GET /sessions/:sessionId/webhooks`
-- `GET /sessions/:sessionId/webhooks/:id`
-- `PUT /sessions/:sessionId/webhooks/:id`
-- `POST /sessions/:sessionId/webhooks/:id/test`
-- `DELETE /sessions/:sessionId/webhooks/:id`
-- `GET /webhooks`
+- Original Spec ID: SPEC-impl-004
+- Related Design ID: TD-impl-004
+- Related Acceptance ID: AC-impl-004
 
-## Implemented Behavior
-
-- Webhook definitions include URL, events, optional secret, headers, active flag, and retry count.
-- Dispatch filters only active webhooks matching event (or wildcard `*`).
-- Payload includes idempotency key and per-delivery unique delivery ID.
-- HMAC signature header is generated when secret is configured.
-- Queue mode (`queue.enabled=true`) enqueues jobs with exponential backoff and retry attempts.
-- Non-queue mode performs direct HTTP delivery with timeout and retry metadata headers.
-- Hook manager integration points include: `webhook:before`, `webhook:queued`, `webhook:delivered`, `webhook:error`, and legacy `webhook:after`.
-
-## Reliability Characteristics
-
-- Idempotency and delivery IDs are included in headers and payload.
-- Queue and non-queue paths both produce structured logs.
-- Queue enqueue errors trigger error hooks and are logged.
-
-## Known Constraints
-
-- Dead-letter queue semantics are not formalized as a first-class API resource in current implementation.
-- `fetch`-based outbound delivery relies on network reachability and configured timeout.

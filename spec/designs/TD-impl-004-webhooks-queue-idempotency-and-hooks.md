@@ -1,24 +1,19 @@
-# TD-impl-004 - Webhooks, Queue Dispatch, and Hook Pipeline (As-Built)
+﻿# TD-impl-004 - Webhooks, Queue Dispatch, Idempotency, and Hooks (Stub)
 
-## Metadata
+## Status
 
+Archived as lightweight traceability stub.
+
+## Design Record Location
+
+Design-level implementation details are maintained in:
+- ./docs/06-api-specification.md
+- ./docs/09-testing-strategy.md
+- ./docs/19-plugin-architecture.md
+
+## Traceability
+
+- Related Spec ID: SPEC-impl-004
 - Design ID: TD-impl-004
-- Spec ID: SPEC-impl-004
-- Status: Implemented
-- Verified: 2026-05-18
+- Related Acceptance ID: AC-impl-004
 
-## Design Overview
-
-Webhook dispatch supports queue mode and direct mode. Payloads carry idempotency and delivery identifiers. Hook lifecycle points allow plugin interception and observability.
-
-## Key Components
-
-- `WebhookService`: CRUD, test delivery, dispatch orchestration.
-- `WebhookController` + `WebhooksListController`: API surface.
-- Queue processor: retry/backoff execution when queue mode enabled.
-
-## Dispatch Characteristics
-
-- Event matching by exact event or wildcard.
-- Optional HMAC signature with webhook secret.
-- Hook points before and after delivery phases.

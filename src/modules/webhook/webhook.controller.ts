@@ -11,6 +11,20 @@ import { ApiKeyRole } from '../auth/entities/api-key.entity';
 export class WebhookController {
   constructor(private readonly webhookService: WebhookService) {}
 
+  private toResponse(webhook: Webhook): WebhookResponseDto {
+    return {
+      id: webhook.id,
+      sessionId: webhook.sessionId,
+      url: webhook.url,
+      events: webhook.events,
+      active: webhook.active,
+      retryCount: webhook.retryCount,
+      lastTriggeredAt: webhook.lastTriggeredAt,
+      createdAt: webhook.createdAt,
+      updatedAt: webhook.updatedAt,
+    };
+  }
+
   @Post()
   @RequireRole(ApiKeyRole.OPERATOR)
   @ApiOperation({ summary: 'Create a webhook for the session' })
@@ -20,11 +34,13 @@ export class WebhookController {
     description: 'Webhook created',
     type: WebhookResponseDto,
   })
-  async create(@Param('sessionId') sessionId: string, @Body() dto: CreateWebhookDto): Promise<Webhook> {
-    return this.webhookService.create(sessionId, dto);
+  async create(@Param('sessionId') sessionId: string, @Body() dto: CreateWebhookDto): Promise<WebhookResponseDto> {
+    const webhook = await this.webhookService.create(sessionId, dto);
+    return this.toResponse(webhook);
   }
 
   @Get()
+  @RequireRole(ApiKeyRole.OPERATOR)
   @ApiOperation({ summary: 'List all webhooks for a session' })
   @ApiParam({ name: 'sessionId', description: 'Session ID' })
   @ApiResponse({
@@ -32,11 +48,13 @@ export class WebhookController {
     description: 'List of webhooks',
     type: [WebhookResponseDto],
   })
-  async findBySession(@Param('sessionId') sessionId: string): Promise<Webhook[]> {
-    return this.webhookService.findBySession(sessionId);
+  async findBySession(@Param('sessionId') sessionId: string): Promise<WebhookResponseDto[]> {
+    const webhooks = await this.webhookService.findBySession(sessionId);
+    return webhooks.map(webhook => this.toResponse(webhook));
   }
 
   @Get(':id')
+  @RequireRole(ApiKeyRole.OPERATOR)
   @ApiOperation({ summary: 'Get a webhook by ID' })
   @ApiParam({ name: 'sessionId', description: 'Session ID' })
   @ApiParam({ name: 'id', description: 'Webhook ID' })
@@ -46,8 +64,9 @@ export class WebhookController {
     type: WebhookResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Webhook not found' })
-  async findOne(@Param('id') id: string): Promise<Webhook> {
-    return this.webhookService.findOne(id);
+  async findOne(@Param('id') id: string): Promise<WebhookResponseDto> {
+    const webhook = await this.webhookService.findOne(id);
+    return this.toResponse(webhook);
   }
 
   @Put(':id')
@@ -61,8 +80,9 @@ export class WebhookController {
     type: WebhookResponseDto,
   })
   @ApiResponse({ status: 404, description: 'Webhook not found' })
-  async update(@Param('id') id: string, @Body() dto: UpdateWebhookDto): Promise<Webhook> {
-    return this.webhookService.update(id, dto);
+  async update(@Param('id') id: string, @Body() dto: UpdateWebhookDto): Promise<WebhookResponseDto> {
+    const webhook = await this.webhookService.update(id, dto);
+    return this.toResponse(webhook);
   }
 
   @Post(':id/test')

@@ -1,16 +1,18 @@
-# AC-impl-006 - Platform Ops, Events, Plugins, Settings, Stats, Health (As-Built)
+﻿# AC-impl-006 - Platform Ops, Events, Plugins, Settings, Stats, and Health (Stub)
 
-## Metadata
+## Status
 
-- AC ID: AC-impl-006
-- Spec ID: SPEC-impl-006
-- Status: Implemented baseline
+Archived as lightweight traceability stub.
 
-## Acceptance Matrix
+## Acceptance Evidence Location
 
-| AC ID | Scenario | Expected Result | Validation Source |
-|------|----------|-----------------|-------------------|
-| AC-001 | Infra visibility | Status/engine/health endpoints provide runtime infrastructure snapshot | infra controller |
-| AC-002 | Data/storage migration APIs | Export/import endpoints process data and storage with safeguards | infra controller |
-| AC-003 | WebSocket auth/subscriptions | Valid API key required; subscribe/unsubscribe/ping protocol functions | events gateway |
-| AC-004 | Ops telemetry endpoints | Stats/settings/health/audit endpoints are accessible per guard rules | respective modules |
+Acceptance evidence is maintained in:
+- ./docs/09-testing-strategy.md
+- ./test/rest-api-contract.e2e-spec.ts
+
+## Traceability
+
+- Related Spec ID: SPEC-impl-006
+- Related Design ID: TD-impl-006
+- Acceptance ID: AC-impl-006
+

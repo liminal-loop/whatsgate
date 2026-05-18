@@ -1,24 +1,20 @@
-# TD-impl-006 - Platform Ops, Events, Plugins, Settings, Stats, Health (As-Built)
+﻿# TD-impl-006 - Platform Ops, Events, Plugins, Settings, Stats, and Health (Stub)
 
-## Metadata
+## Status
 
+Archived as lightweight traceability stub.
+
+## Design Record Location
+
+Design-level implementation details are maintained in:
+- ./docs/03-system-architecture.md
+- ./docs/06-api-specification.md
+- ./docs/09-testing-strategy.md
+- ./docs/19-plugin-architecture.md
+
+## Traceability
+
+- Related Spec ID: SPEC-impl-006
 - Design ID: TD-impl-006
-- Spec ID: SPEC-impl-006
-- Status: Implemented
-- Verified: 2026-05-18
+- Related Acceptance ID: AC-impl-006
 
-## Design Overview
-
-Operational controllers provide infrastructure visibility/control, while events modules provide runtime extensibility and observability.
-
-## Key Components
-
-- `InfraController`: infra status, config generation, restart, data export/import, storage migration.
-- `EventsGateway`: websocket auth and room-based subscription/event emission.
-- `SettingsController`, `StatsController`, `HealthController`, `AuditController`.
-
-## Runtime and Safety Notes
-
-- Infra write endpoints are role protected.
-- Health endpoints are public for probe integration.
-- Storage import enforces path constraints within data directory.

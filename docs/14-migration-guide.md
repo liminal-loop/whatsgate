@@ -1,4 +1,4 @@
-# 14 - Migration Guide
+﻿# 14 - Migration Guide
 
 ## 14.1 Overview
 
@@ -15,9 +15,9 @@ flowchart TB
     subgraph Targets
         VER --> MINOR[Minor Upgrade]
         VER --> MAJOR[Major Upgrade]
-        ENV --> DEV[Dev → Staging]
-        ENV --> PROD[Staging → Production]
-        STORE --> S3[Local → S3/MinIO]
+        ENV --> DEV[Dev â†’ Staging]
+        ENV --> PROD[Staging â†’ Production]
+        STORE --> S3[Local â†’ S3/MinIO]
     end
 ```
 
@@ -36,7 +36,7 @@ flowchart TB
 - [ ] Database backup completed
 - [ ] Session auth files backed up (.wwebjs_auth/)
 - [ ] Environment variables documented
-- [ ] Docker volumes backed up (if applicable)
+- [ ] Data directory backup completed (if applicable)
 
 ### Documentation
 
@@ -60,7 +60,7 @@ flowchart TB
 - [ ] New version tested in staging
 ```
 
-## 14.3 Storage Migration (Local ↔ S3/MinIO)
+## 14.3 Storage Migration (Local â†” S3/MinIO)
 
 WhatsGate supports migrating media files between local filesystem and S3-compatible storage backends.
 
@@ -68,10 +68,10 @@ WhatsGate supports migrating media files between local filesystem and S3-compati
 
 | Condition              | Local Storage OK | Migrate to S3/MinIO |
 | ---------------------- | ---------------- | ------------------- |
-| Single node            | ✅               | Optional            |
-| Horizontal scaling     | ❌               | Required            |
-| Media files > 10 GB    | ⚠️ Manage disk   | Recommended         |
-| Multi-region access    | ❌               | Required            |
+| Single node            | âœ…               | Optional            |
+| Horizontal scaling     | âŒ               | Required            |
+| Media files > 10 GB    | âš ï¸ Manage disk   | Recommended         |
+| Multi-region access    | âŒ               | Required            |
 
 ### Migration Steps
 
@@ -89,7 +89,7 @@ S3_SECRET_KEY=your-secret-key
 S3_ENDPOINT=http://minio:9000
 
 # Step 3: Restart WhatsGate with new config
-docker compose up -d
+sudo systemctl restart whatsgate
 
 # Step 4: Manually copy existing media files to S3/MinIO
 # Using the AWS CLI or MinIO Client (mc)
@@ -129,7 +129,7 @@ BullMQ stores job data in Redis. When switching Redis instances, pending jobs ma
 REDIS_HOST=new-redis-host.com
 
 # Step 3: Restart application
-docker compose up -d
+sudo systemctl restart whatsgate
 ```
 
 > [!WARNING]
@@ -142,12 +142,12 @@ docker compose up -d
 ```
 Session Auth Structure:
 .wwebjs_auth/
-├── session-{sessionId}/
-│   ├── Default/
-│   │   ├── IndexedDB/
-│   │   ├── Local Storage/
-│   │   └── Session Storage/
-│   └── ... (Chrome profile data)
+â”œâ”€â”€ session-{sessionId}/
+â”‚   â”œâ”€â”€ Default/
+â”‚   â”‚   â”œâ”€â”€ IndexedDB/
+â”‚   â”‚   â”œâ”€â”€ Local Storage/
+â”‚   â”‚   â””â”€â”€ Session Storage/
+â”‚   â””â”€â”€ ... (Chrome profile data)
 ```
 
 ### Transfer Methods
@@ -168,33 +168,33 @@ if [ -z "$SESSION_ID" ]; then
 fi
 
 # Stop both instances
-echo "⏹️ Stopping services..."
-ssh old-server "docker compose down"
-ssh new-server "docker compose down"
+echo "â¹ï¸ Stopping services..."
+ssh old-server "sudo systemctl stop whatsgate"
+ssh new-server "sudo systemctl stop whatsgate"
 
 # Copy session data
-echo "📦 Copying session data..."
+echo "ðŸ“¦ Copying session data..."
 rsync -avz --progress \
     "old-server:${SOURCE_DIR}/session-${SESSION_ID}/" \
     "${TARGET_DIR}/session-${SESSION_ID}/"
 
 # Copy database record via PostgreSQL dump
-echo "📄 Exporting session record..."
-ssh old-server "docker compose exec -T postgres psql -U whatsgate whatsgate \
+echo "ðŸ“„ Exporting session record..."
+ssh old-server "psql -U whatsgate -d whatsgate \
     -c \"COPY (SELECT * FROM sessions WHERE id='${SESSION_ID}') TO STDOUT WITH CSV HEADER\"" \
     > session_record.csv
 
 # Import to new database
-echo "📥 Importing session record..."
+echo "ðŸ“¥ Importing session record..."
 scp session_record.csv new-server:/tmp/session_record.csv
-ssh new-server "docker compose exec -T postgres psql -U whatsgate whatsgate \
+ssh new-server "psql -U whatsgate -d whatsgate \
     -c \"\COPY sessions FROM '/tmp/session_record.csv' WITH CSV HEADER ON CONFLICT DO NOTHING\""
 
 # Start new server
-echo "▶️ Starting new server..."
-ssh new-server "docker compose up -d"
+echo "â–¶ï¸ Starting new server..."
+ssh new-server "sudo systemctl restart whatsgate"
 
-echo "✅ Session ${SESSION_ID} transferred successfully"
+echo "âœ… Session ${SESSION_ID} transferred successfully"
 ```
 
 #### Method 2: Export/Import via API
@@ -306,11 +306,11 @@ async function bulkTransferSessions(config: TransferConfig): Promise<void> {
     sessionIds = response.data.map((s: any) => s.id);
   }
 
-  console.log(`📋 Transferring ${sessionIds.length} sessions...`);
+  console.log(`ðŸ“‹ Transferring ${sessionIds.length} sessions...`);
 
   for (const sessionId of sessionIds) {
     try {
-      console.log(`\n🔄 Processing session: ${sessionId}`);
+      console.log(`\nðŸ”„ Processing session: ${sessionId}`);
 
       // 1. Stop session on source
       await axios.post(
@@ -329,9 +329,9 @@ async function bulkTransferSessions(config: TransferConfig): Promise<void> {
         headers: { 'X-API-Key': config.targetApiKey },
       });
 
-      console.log(`✅ Session ${sessionId} transferred`);
+      console.log(`âœ… Session ${sessionId} transferred`);
     } catch (error: any) {
-      console.error(`❌ Failed to transfer ${sessionId}: ${error.message}`);
+      console.error(`âŒ Failed to transfer ${sessionId}: ${error.message}`);
     }
   }
 }
@@ -357,20 +357,20 @@ flowchart LR
 | v0.1.x | v1.0.x | Must go via v0.2.x        | 15-25 min |
 | v1.x   | v1.y   | Usually automatic         | < 5 min   |
 
-### v0.1 → v0.2 Migration
+### v0.1 â†’ v0.2 Migration
 
 #### Breaking Changes in v0.2
 
 ```yaml
 breaking_changes:
   api:
-    - path: /api/session → /api/sessions (plural)
-    - path: /api/send → /api/sessions/{id}/messages
-    - auth: Basic Auth → API Key
+    - path: /api/session â†’ /api/sessions (plural)
+    - path: /api/send â†’ /api/sessions/{id}/messages
+    - auth: Basic Auth â†’ API Key
 
   config:
-    - DATABASE_PATH → DATABASE_URL (for PostgreSQL)
-    - WEBHOOK_URL → Managed via API
+    - DATABASE_PATH â†’ DATABASE_URL (for PostgreSQL)
+    - WEBHOOK_URL â†’ Managed via API
 
   database:
     - New tables: api_keys, webhook_logs
@@ -386,22 +386,22 @@ breaking_changes:
 
 set -e
 
-echo "🚀 Upgrading WhatsGate v0.1.x → v0.2.x"
+echo "ðŸš€ Upgrading WhatsGate v0.1.x â†’ v0.2.x"
 
 # 1. Backup
-echo "📦 Creating backup..."
+echo "ðŸ“¦ Creating backup..."
 BACKUP_DIR="./backups/v01-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
 cp -r ./data "$BACKUP_DIR/"
 cp .env "$BACKUP_DIR/"
 
 # 2. Stop current version
-echo "⏹️ Stopping v0.1..."
-docker compose down
+echo "â¹ï¸ Stopping v0.1..."
+sudo systemctl stop whatsgate
 
 # 3. Run database migrations
-echo "🔄 Running migrations..."
-docker run --rm \
+echo "ðŸ”„ Running migrations..."
+
   -e DATABASE_HOST=${DATABASE_HOST:-localhost} \
   -e DATABASE_PORT=${DATABASE_PORT:-5432} \
   -e DATABASE_NAME=${DATABASE_NAME:-whatsgate} \
@@ -411,7 +411,7 @@ docker run --rm \
   npm run migration:run
 
 # 4. Migrate configuration
-echo "⚙️ Migrating configuration..."
+echo "âš™ï¸ Migrating configuration..."
 cat > .env.new << 'EOF'
 # WhatsGate v0.2.x Configuration
 
@@ -441,28 +441,28 @@ mv .env.migrated .env
 rm .env.new
 
 # 5. Start new version
-echo "▶️ Starting v0.2..."
-docker compose pull
-docker compose up -d
+echo "â–¶ï¸ Starting v0.2..."
+git pull --ff-only
+sudo systemctl restart whatsgate
 
 # 6. Wait for health
-echo "⏳ Waiting for health check..."
+echo "â³ Waiting for health check..."
 sleep 10
 curl -f http://localhost:2785/health || exit 1
 
 # 7. Create API key for existing integrations
-echo "🔑 Creating API key..."
-docker exec whatsgate npm run cli -- create-api-key --name "migrated-key"
+echo "ðŸ”‘ Creating API key..."
+ npm run cli -- create-api-key --name "migrated-key"
 
-echo "✅ Upgrade complete!"
+echo "âœ… Upgrade complete!"
 echo ""
-echo "⚠️ IMPORTANT: Update your API clients:"
+echo "âš ï¸ IMPORTANT: Update your API clients:"
 echo "  - Change /api/session to /api/sessions"
 echo "  - Change /api/send to /api/sessions/{id}/messages"
 echo "  - Add X-API-Key header to all requests"
 ```
 
-### v0.2 → v1.0 Migration
+### v0.2 â†’ v1.0 Migration
 
 #### Breaking Changes in v1.0
 
@@ -490,14 +490,14 @@ breaking_changes:
 
 set -e
 
-echo "🚀 Upgrading WhatsGate v0.2.x → v1.0.0"
+echo "ðŸš€ Upgrading WhatsGate v0.2.x â†’ v1.0.0"
 
 # Pre-flight checks
-CURRENT_VERSION=$(docker inspect ghcr.io/rmyndharis/whatsgate --format '{{.Config.Labels.version}}' 2>/dev/null || echo "unknown")
+CURRENT_VERSION=$(node -p "require('./package.json').version")
 echo "Current version: $CURRENT_VERSION"
 
 # 1. Comprehensive backup
-echo "📦 Creating comprehensive backup..."
+echo "ðŸ“¦ Creating comprehensive backup..."
 BACKUP_DIR="./backups/v02-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
 
@@ -513,10 +513,10 @@ cp -r ./data/.wwebjs_auth "$BACKUP_DIR/"
 
 # Backup config
 cp .env "$BACKUP_DIR/"
-cp docker-compose.yml "$BACKUP_DIR/"
+cp .env "$BACKUP_DIR/"
 
 # 2. Export webhook configurations (per session, new format in v1.0)
-echo "📤 Exporting webhooks..."
+echo "ðŸ“¤ Exporting webhooks..."
 for sessionId in $(curl -s -H "X-API-Key: $API_KEY" \
   http://localhost:2785/api/sessions | jq -r '.data[].id'); do
   curl -s -H "X-API-Key: $API_KEY" \
@@ -525,11 +525,11 @@ for sessionId in $(curl -s -H "X-API-Key: $API_KEY" \
 done
 
 # 3. Stop services
-echo "⏹️ Stopping v0.2..."
-docker compose down
+echo "â¹ï¸ Stopping v0.2..."
+sudo systemctl stop whatsgate
 
 # 4. Update configuration
-echo "⚙️ Updating configuration..."
+echo "âš™ï¸ Updating configuration..."
 cat >> .env << 'EOF'
 
 # New in v1.0
@@ -542,16 +542,16 @@ WEBHOOK_VERSION=2
 EOF
 
 # 5. Run database migrations
-echo "🔄 Running migrations..."
-docker run --rm \
+echo "ðŸ”„ Running migrations..."
+
   -v $(pwd)/data:/app/data \
   --env-file .env \
   ghcr.io/rmyndharis/whatsgate:1.0.0 \
   npm run migration:run
 
 # 6. Migrate webhooks to new format
-echo "🔄 Migrating webhooks..."
-docker run --rm \
+echo "ðŸ”„ Migrating webhooks..."
+
   -v $(pwd)/data:/app/data \
   -v "$BACKUP_DIR/webhooks.json:/tmp/webhooks.json" \
   --env-file .env \
@@ -559,30 +559,30 @@ docker run --rm \
   npm run cli -- migrate-webhooks /tmp/webhooks.json
 
 # 7. Start new version
-echo "▶️ Starting v1.0..."
-sed -i 's/:0.2./:1.0./g' docker-compose.yml
-docker compose pull
-docker compose up -d
+echo "â–¶ï¸ Starting v1.0..."
+sed -i 's/:0.2./:1.0./g' .env and service manager config
+git pull --ff-only
+sudo systemctl restart whatsgate
 
 # 8. Health check
-echo "⏳ Waiting for health check..."
+echo "â³ Waiting for health check..."
 for i in {1..30}; do
   if curl -sf http://localhost:2785/health > /dev/null; then
-    echo "✅ Health check passed"
+    echo "âœ… Health check passed"
     break
   fi
   sleep 2
 done
 
 # 9. Verify sessions
-echo "🔍 Verifying sessions..."
+echo "ðŸ” Verifying sessions..."
 curl -s -H "X-API-Key: $API_KEY" \
   http://localhost:2785/api/sessions | jq '.[] | {id, status}'
 
 echo ""
-echo "✅ Upgrade to v1.0.0 complete!"
+echo "âœ… Upgrade to v1.0.0 complete!"
 echo ""
-echo "📝 Post-upgrade tasks:"
+echo "ðŸ“ Post-upgrade tasks:"
 echo "  1. Update webhook consumers for v2 payload format"
 echo "  2. Test all active sessions"
 echo "  3. Review new rate limits"
@@ -606,35 +606,35 @@ if [ -z "$BACKUP_DIR" ] || [ -z "$TARGET_VERSION" ]; then
     exit 1
 fi
 
-echo "🔄 Rolling back to v${TARGET_VERSION}..."
+echo "ðŸ”„ Rolling back to v${TARGET_VERSION}..."
 
 # 1. Stop current
-docker compose down
+sudo systemctl stop whatsgate
 
 # 2. Restore database
-echo "📥 Restoring database..."
+echo "ðŸ“¥ Restoring database..."
 if [ -f "$BACKUP_DIR/database.sql" ]; then
     psql $DATABASE_URL < "$BACKUP_DIR/database.sql"
 fi
 
 # 3. Restore auth sessions
-echo "📥 Restoring auth sessions..."
+echo "ðŸ“¥ Restoring auth sessions..."
 rm -rf ./data/.wwebjs_auth
 cp -r "$BACKUP_DIR/.wwebjs_auth" ./data/
 
 # 4. Restore configuration
-echo "📥 Restoring configuration..."
+echo "ðŸ“¥ Restoring configuration..."
 cp "$BACKUP_DIR/.env" .
-cp "$BACKUP_DIR/docker-compose.yml" .
+cp "$BACKUP_DIR/.env and service manager config" .
 
 # 5. Start old version
-echo "▶️ Starting v${TARGET_VERSION}..."
-docker compose pull
-docker compose up -d
+echo "â–¶ï¸ Starting v${TARGET_VERSION}..."
+git pull --ff-only
+sudo systemctl restart whatsgate
 
 # 6. Verify
 sleep 10
-curl -f http://localhost:2785/health && echo "✅ Rollback successful"
+curl -f http://localhost:2785/health && echo "âœ… Rollback successful"
 ```
 
 ### Rollback Decision Tree
@@ -664,7 +664,7 @@ flowchart TD
 
 ## 14.7 Environment Migration
 
-### Development → Staging
+### Development â†’ Staging
 
 ```yaml
 # environments/staging.yml
@@ -700,7 +700,7 @@ migration:
           --rate-limit 100/min
 ```
 
-### Staging → Production
+### Staging â†’ Production
 
 ```yaml
 # environments/production.yml
@@ -760,7 +760,7 @@ async function fullExport(options: ExportOptions): Promise<void> {
   await fs.ensureDir(exportDir);
 
   // 1. Export database tables
-  console.log('📊 Exporting database...');
+  console.log('ðŸ“Š Exporting database...');
   const tables = ['sessions', 'messages', 'contacts', 'webhooks', 'api_keys'];
 
   for (const table of tables) {
@@ -769,23 +769,23 @@ async function fullExport(options: ExportOptions): Promise<void> {
   }
 
   // 2. Export auth sessions
-  console.log('🔐 Exporting auth sessions...');
+  console.log('ðŸ” Exporting auth sessions...');
   await fs.copy('./data/.wwebjs_auth', path.join(exportDir, 'auth'));
 
   // 3. Export media (optional)
   if (options.includeMedia) {
-    console.log('📁 Exporting media files...');
+    console.log('ðŸ“ Exporting media files...');
     await fs.copy('./data/media', path.join(exportDir, 'media'));
   }
 
   // 4. Export logs (optional)
   if (options.includeLogs) {
-    console.log('📝 Exporting logs...');
+    console.log('ðŸ“ Exporting logs...');
     await fs.copy('./logs', path.join(exportDir, 'logs'));
   }
 
   // 5. Export configuration (sanitized)
-  console.log('⚙️ Exporting configuration...');
+  console.log('âš™ï¸ Exporting configuration...');
   const config = {
     version: process.env.npm_package_version,
     exportedAt: new Date().toISOString(),
@@ -799,7 +799,7 @@ async function fullExport(options: ExportOptions): Promise<void> {
 
   // 6. Compress (optional)
   if (options.compress) {
-    console.log('🗜️ Compressing export...');
+    console.log('ðŸ—œï¸ Compressing export...');
     const output = fs.createWriteStream(`${exportDir}.tar.gz`);
     const archive = archiver('tar', { gzip: true });
 
@@ -808,9 +808,9 @@ async function fullExport(options: ExportOptions): Promise<void> {
     await archive.finalize();
 
     await fs.remove(exportDir);
-    console.log(`✅ Export complete: ${exportDir}.tar.gz`);
+    console.log(`âœ… Export complete: ${exportDir}.tar.gz`);
   } else {
-    console.log(`✅ Export complete: ${exportDir}`);
+    console.log(`âœ… Export complete: ${exportDir}`);
   }
 }
 ```
@@ -848,11 +848,11 @@ async function fullImport(options: ImportOptions): Promise<void> {
   }
 
   const exportConfig = await fs.readJson(configPath);
-  console.log(`📦 Importing from v${exportConfig.version}`);
-  console.log(`📅 Exported at: ${exportConfig.exportedAt}`);
+  console.log(`ðŸ“¦ Importing from v${exportConfig.version}`);
+  console.log(`ðŸ“… Exported at: ${exportConfig.exportedAt}`);
 
   if (options.dryRun) {
-    console.log('🔍 DRY RUN - No changes will be made');
+    console.log('ðŸ” DRY RUN - No changes will be made');
   }
 
   // Import order matters (foreign keys)
@@ -863,7 +863,7 @@ async function fullImport(options: ImportOptions): Promise<void> {
     if (!(await fs.pathExists(dataPath))) continue;
 
     const data = await fs.readJson(dataPath);
-    console.log(`📥 Importing ${table}: ${data.length} records`);
+    console.log(`ðŸ“¥ Importing ${table}: ${data.length} records`);
 
     if (!options.dryRun) {
       await importTable(table, data, options.mergeStrategy);
@@ -873,7 +873,7 @@ async function fullImport(options: ImportOptions): Promise<void> {
   // Import auth sessions
   const authPath = path.join(importDir, 'auth');
   if (await fs.pathExists(authPath)) {
-    console.log('🔐 Importing auth sessions...');
+    console.log('ðŸ” Importing auth sessions...');
     if (!options.dryRun) {
       await fs.copy(authPath, './data/.wwebjs_auth', {
         overwrite: options.mergeStrategy === 'replace',
@@ -881,7 +881,7 @@ async function fullImport(options: ImportOptions): Promise<void> {
     }
   }
 
-  console.log('✅ Import complete');
+  console.log('âœ… Import complete');
 }
 ```
 
@@ -895,13 +895,13 @@ async function fullImport(options: ImportOptions): Promise<void> {
 | Foreign key errors       | Wrong import order     | Use provided import order    |
 | Duplicate key errors     | Existing data conflict | Use merge strategy           |
 | Permission denied        | File ownership         | `chown -R 1000:1000 ./data`  |
-| Out of memory            | Large export           | Increase Docker memory limit |
+| Out of memory            | Large export           | Increase host memory limit   |
 
 ### Debug Commands
 
 ```bash
 # Check database integrity (PostgreSQL)
-docker compose exec postgres psql -U whatsgate whatsgate -c "SELECT count(*) FROM sessions;"
+psql -U whatsgate -d whatsgate -c "SELECT count(*) FROM sessions;"
 
 # Verify auth session files
 ls -la ./data/sessions/
@@ -920,6 +920,7 @@ npm run migration:run -- --name CreateApiKeysTable
 
 <div align="center">
 
-[← 13 - Horizontal Scaling Guide](./13-horizontal-scaling.md) · [Documentation Index](./README.md) · [Next: 16 - Risk Management →](./16-risk-management.md)
+[â† 13 - Horizontal Scaling Guide](./13-horizontal-scaling.md) Â· [Documentation Index](./README.md) Â· [Next: 16 - Risk Management â†’](./16-risk-management.md)
 
 </div>
+

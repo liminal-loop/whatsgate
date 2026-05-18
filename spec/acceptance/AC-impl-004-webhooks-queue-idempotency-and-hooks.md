@@ -1,17 +1,18 @@
-# AC-impl-004 - Webhooks, Queue Dispatch, and Hook Pipeline (As-Built)
+﻿# AC-impl-004 - Webhooks, Queue Dispatch, Idempotency, and Hooks (Stub)
 
-## Metadata
+## Status
 
-- AC ID: AC-impl-004
-- Spec ID: SPEC-impl-004
-- Status: Implemented baseline
+Archived as lightweight traceability stub.
 
-## Acceptance Matrix
+## Acceptance Evidence Location
 
-| AC ID | Scenario | Expected Result | Validation Source |
-|------|----------|-----------------|-------------------|
-| AC-001 | Create/list/update/delete webhook | CRUD endpoints persist and return webhook config | webhook controller/service |
-| AC-002 | Test webhook | Test endpoint returns success/status or error details | webhook test operation |
-| AC-003 | Dispatch matching events | Active matching webhooks are selected | dispatch filtering logic |
-| AC-004 | Queue mode enabled | Jobs are enqueued with retries/backoff | queue path in service |
-| AC-005 | Non-queue mode | Direct delivery path executes with timeout/signature headers | direct path in service |
+Acceptance evidence is maintained in:
+- ./docs/09-testing-strategy.md
+- ./test/rest-api-contract.e2e-spec.ts
+
+## Traceability
+
+- Related Spec ID: SPEC-impl-004
+- Related Design ID: TD-impl-004
+- Acceptance ID: AC-impl-004
+

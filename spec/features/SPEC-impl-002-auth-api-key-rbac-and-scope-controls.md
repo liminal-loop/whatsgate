@@ -1,54 +1,24 @@
-# SPEC-impl-002 - API Key Auth, RBAC, IP and Session Scope Controls (Implemented)
+﻿# SPEC-impl-002 - API Key Auth, RBAC, and Scope Controls (Stub)
 
-## Metadata
+## Status
 
-- Spec ID: SPEC-impl-002
-- Title: API key management and enforcement controls
-- Status: Implemented
-- Type: Reverse-engineered from source
-- Last Verified Against Source: 2026-05-18
+Archived as lightweight traceability stub.
 
-## Summary
+## Why This File Is A Stub
 
-The system implements API key authentication with role hierarchy, key lifecycle management, optional IP allowlisting (exact + CIDR), and session-scoped authorization with fail-closed behavior.
+This implemented pack was converted to a stub to avoid duplicating long-lived runtime behavior across docs/ and spec/.
+The canonical source for current behavior is the documentation set under docs/ and the automated tests.
 
-## Source of Truth
+## Canonical References
 
-- `src/modules/auth/auth.controller.ts`
-- `src/modules/auth/auth-validate.controller.ts`
-- `src/modules/auth/auth.service.ts`
-- `src/modules/auth/guards/api-key.guard.ts`
-- `src/modules/auth/entities/api-key.entity.ts`
-- `src/main.ts`
+- ./docs/04-security-design.md
+- ./docs/06-api-specification.md
+- ./docs/09-testing-strategy.md
+- ./test/rest-api-contract.e2e-spec.ts
 
-## Implemented API Surface
+## Traceability
 
-- `POST /auth/api-keys`
-- `GET /auth/api-keys`
-- `GET /auth/api-keys/:id`
-- `PUT /auth/api-keys/:id`
-- `DELETE /auth/api-keys/:id`
-- `POST /auth/api-keys/:id/revoke`
-- `POST /auth/validate`
+- Original Spec ID: SPEC-impl-002
+- Related Design ID: TD-impl-002
+- Related Acceptance ID: AC-impl-002
 
-## Implemented Behavior
-
-- API keys are stored as SHA-256 hashes; plaintext keys are not persisted.
-- On first startup, a secure default admin key is generated and logged.
-- Roles are hierarchical: `viewer < operator < admin`.
-- Guard accepts `X-API-Key` and `Authorization: Bearer` formats.
-- OpenAPI contract defines `X-API-Key` as the primary security scheme for protected REST operations.
-- IP restrictions support exact values and IPv4 CIDR matching.
-- Restricted keys fail closed when required `clientIp` or `sessionId` is missing.
-- Usage metadata is updated (`lastUsedAt`, `usageCount`) on successful validation.
-
-## Security Characteristics
-
-- Revoked or expired keys are rejected.
-- Session scope validation rejects keys not authorized for the route session.
-- Client IP is derived from `request.ip` / socket address and normalized for IPv4-mapped values.
-
-## Known Constraints
-
-- CIDR parsing currently covers IPv4 only.
-- `auth/validate` endpoint validates key presence/validity but is not a full permission probe.

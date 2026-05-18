@@ -70,7 +70,6 @@ whatsgate/
 │   ├── modules/                   # Feature modules
 │   │   ├── audit/
 │   │   ├── auth/
-│   │   ├── catalog/
 │   │   ├── channel/
 │   │   ├── contact/
 │   │   ├── events/
@@ -79,7 +78,6 @@ whatsgate/
 │   │   ├── infra/
 │   │   ├── label/
 │   │   ├── message/
-│   │   ├── plugins/
 │   │   ├── queue/
 │   │   ├── session/
 │   │   ├── settings/
@@ -830,26 +828,32 @@ DATABASE_PORT=5432
 DATABASE_NAME=whatsgate
 DATABASE_USERNAME=whatsgate
 DATABASE_PASSWORD=whatsgate
-DATABASE_SYNCHRONIZE=true
+DATABASE_SYNCHRONIZE=false
 
 # Storage: Local filesystem
 STORAGE_TYPE=local
-STORAGE_PATH=./data/media
+STORAGE_LOCAL_PATH=./data/media
 
 # Cache & Queue: disabled by default
 REDIS_ENABLED=false
-QUEUE_ENABLED=false
 
 # Session
-SESSION_DATA_PATH=./.wwebjs_auth
-MAX_SESSIONS=3
+SESSION_DATA_PATH=./data/sessions
 
 # Engine
-ENGINE_TYPE=whatsapp-web.js
 PUPPETEER_HEADLESS=true
+PUPPETEER_ARGS=--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage
+
+# Rate limiting
+RATE_LIMIT_SHORT_TTL=1000
+RATE_LIMIT_SHORT_LIMIT=10
+RATE_LIMIT_MEDIUM_TTL=60000
+RATE_LIMIT_MEDIUM_LIMIT=100
+RATE_LIMIT_LONG_TTL=3600000
+RATE_LIMIT_LONG_LIMIT=1000
 
 # Development
-SWAGGER_ENABLED=true
+NODE_ENV=development
 ```
 
 #### Standard Profile (Production / Multi-Session)
@@ -863,35 +867,38 @@ PORT=2785
 LOG_LEVEL=info
 
 # Database: PostgreSQL
-DATABASE_TYPE=postgres
-DATABASE_URL=postgresql://whatsgate:whatsgate@localhost:5432/whatsgate
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=whatsgate
+DATABASE_USERNAME=whatsgate
+DATABASE_PASSWORD=change-me
+DATABASE_SYNCHRONIZE=false
 
 # Storage: Local filesystem
 STORAGE_TYPE=local
-STORAGE_LOCAL_PATH=./media
+STORAGE_LOCAL_PATH=./data/media
 
-# Cache: Redis
-CACHE_TYPE=redis
-REDIS_URL=redis://localhost:6379
+# Optional Redis-backed cache/queue
+REDIS_ENABLED=true
+REDIS_HOST=localhost
+REDIS_PORT=6379
 
 # Security (generate with: openssl rand -base64 32)
 ENCRYPTION_KEY=your-32-byte-encryption-key-here
-API_KEY_MASTER=your-secure-master-key
 
 # Session
-SESSION_DATA_PATH=./.wwebjs_auth
-MAX_SESSIONS=10
+SESSION_DATA_PATH=./data/sessions
 
 # Engine
-ENGINE_TYPE=whatsapp-web.js
 PUPPETEER_HEADLESS=true
+PUPPETEER_ARGS=--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage
 
-# Development
-SWAGGER_ENABLED=true
+# CORS
+CORS_ORIGINS=https://your-domain.example.com
 ```
 
 > [!TIP]
-> For development, run PostgreSQL locally via Docker (`docker compose up -d postgres`) and start the app with `npm run start:dev`. Redis and queue are disabled by default, so no Redis setup is needed.
+> For development, run PostgreSQL as a local service and start the app with `npm run start:dev`. Redis is optional and disabled by default.
 
 ## 8.9 Debugging Guide
 

@@ -27,7 +27,9 @@ import { PluginsModule } from './core/plugins';
 
 // Only import QueueModule if explicitly enabled to avoid Redis connection errors
 const queueModules: Array<Type | DynamicModule> = [];
-if (process.env.QUEUE_ENABLED === 'true') {
+const queueEnabled =
+  process.env.QUEUE_ENABLED !== undefined ? process.env.QUEUE_ENABLED === 'true' : process.env.REDIS_ENABLED === 'true';
+if (queueEnabled) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const queueModule = require('./modules/queue/queue.module') as {
     QueueModule: Type;

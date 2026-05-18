@@ -54,6 +54,10 @@ The validator is warning-oriented and does not block CI by default.
 
 ## Reverse-Engineered Implemented Specs
 
+Implemented `impl-*` packs are intentionally maintained as lightweight traceability stubs.
+Canonical current-state behavior is documented under `docs/`, with tests as executable evidence.
+Applied similarly to archived QA/Auth hardening packs (`qa-*`, `auth-*`) once implementation is complete.
+
 - `spec/features/SPEC-impl-001-session-lifecycle-and-engine-orchestration.md`
 - `spec/features/SPEC-impl-002-auth-api-key-rbac-and-scope-controls.md`
 - `spec/features/SPEC-impl-003-messaging-and-bulk-delivery.md`
@@ -62,6 +66,8 @@ The validator is warning-oriented and does not block CI by default.
 - `spec/features/SPEC-impl-006-platform-observability-events-plugins-and-ops.md`
 
 ## Active QA Contract Pack
+
+WebSocket protocol/contract documentation is maintained in `docs/06-api-specification.md`.
 
 - `spec/features/SPEC-qa-001-rest-api-contract-testing.md`
 - `spec/designs/TD-qa-001-rest-api-contract-testing.md`

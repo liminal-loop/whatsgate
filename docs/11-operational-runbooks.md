@@ -1,4 +1,4 @@
-# 11 - Operational Runbooks
+﻿# 11 - Operational Runbooks
 
 ## 11.1 Overview
 
@@ -28,51 +28,51 @@ Each runbook follows this format:
 
 **Prerequisites:**
 - SSH access to server
-- Docker CLI access
+- Service manager access
 - Database access
 
 **Steps:**
 
 ```bash
 # 1. Check container status
-docker compose ps
+systemctl status whatsgate --no-pager
 
 # 2. Check container logs
-docker compose logs --tail=100 whatsgate
+journalctl -u whatsgate -n 100 --no-pager
 
 # 3. Check system resources
-docker stats --no-stream
+ps -eo pid,%mem,%cpu,cmd --sort=-%mem | head
 df -h
 free -m
 
 # 4. Identify root cause
 # A. Container crashed
-docker compose logs whatsgate 2>&1 | grep -i "error\|fatal\|crash"
+journalctl -u whatsgate --no-pager | grep -i "error\|fatal\|crash"
 
 # B. Out of memory
-docker compose logs whatsgate 2>&1 | grep -i "oom\|memory"
+journalctl -u whatsgate --no-pager | grep -i "oom\|memory"
 
 # C. Database connection
-docker compose logs whatsgate 2>&1 | grep -i "database\|connection refused"
+journalctl -u whatsgate --no-pager | grep -i "database\|connection refused"
 
 # 5. Apply fix based on cause:
 
 # A. Simple restart
-docker compose restart whatsgate
+sudo systemctl restart whatsgate
 
 # B. Full restart with cleanup
-docker compose down
-docker compose up -d
+sudo systemctl stop whatsgate
+sudo systemctl restart whatsgate
 
 # C. Memory issues - increase limit
-# Edit docker-compose.yml and increase memory limit
-docker compose up -d
+# Edit .env and service manager config and increase memory limit
+sudo systemctl restart whatsgate
 
 # D. Database issues
-docker compose restart postgres
+sudo systemctl restart postgresql
 # Wait for postgres to be ready
 sleep 10
-docker compose restart whatsgate
+sudo systemctl restart whatsgate
 ```
 
 **Verification:**
@@ -114,7 +114,7 @@ curl -H "X-API-Key: $API_KEY" \
   http://localhost:2785/api/sessions/{sessionId}
 
 # 2. Check if auto-reconnect is working
-docker compose logs whatsgate 2>&1 | grep -i "{sessionId}" | tail -20
+journalctl -u whatsgate --no-pager | grep -i "{sessionId}" | tail -20
 
 # 3. Try session restart
 curl -X POST -H "X-API-Key: $API_KEY" \
@@ -166,13 +166,13 @@ curl -X POST http://localhost:2785/api/sessions/{sessionId}/messages \
 
 **Prerequisites:**
 - SSH access
-- Docker CLI
+- Service manager access
 
 **Steps:**
 
 ```bash
 # 1. Check current memory usage
-docker stats --no-stream whatsgate
+ps -o pid,%mem,%cpu,cmd -C node
 free -m
 
 # 2. Identify memory consumers
@@ -181,7 +181,7 @@ curl -H "X-API-Key: $API_KEY" \
   http://localhost:2785/api/metrics/memory
 
 # 3. Check for memory leaks
-docker compose logs whatsgate 2>&1 | grep -i "heap\|memory\|gc"
+journalctl -u whatsgate --no-pager | grep -i "heap\|memory\|gc"
 
 # 4. Immediate actions:
 
@@ -190,7 +190,7 @@ curl -X POST -H "X-API-Key: $API_KEY" \
   http://localhost:2785/api/cache/clear
 
 # B. Restart container (will reconnect sessions)
-docker compose restart whatsgate
+sudo systemctl restart whatsgate
 
 # C. If caused by too many sessions:
 # List sessions sorted by memory
@@ -200,7 +200,7 @@ curl -H "X-API-Key: $API_KEY" \
 # Consider removing unused sessions
 
 # 5. Long-term fix:
-# Edit docker-compose.yml
+# Edit .env and service manager config
 # Increase memory limit or reduce max sessions
 ```
 
@@ -208,7 +208,7 @@ curl -H "X-API-Key: $API_KEY" \
 
 ```bash
 # Memory below threshold
-docker stats --no-stream whatsgate
+ps -o pid,%mem,%cpu,cmd -C node
 # Expected: Memory usage < 80%
 
 # All sessions still connected
@@ -318,7 +318,7 @@ curl -H "X-API-Key: $API_KEY" \
 # 1. Pre-maintenance checks (1 hour before)
 curl -H "X-API-Key: $API_KEY" \
   http://localhost:2785/health/detailed
-docker stats --no-stream
+ps -eo pid,%mem,%cpu,cmd --sort=-%mem | head
 
 # 2. Notify users (via webhook or external system)
 # Send maintenance notification
@@ -336,16 +336,16 @@ ls -la /backups/whatsgate/$(date +%Y%m%d)/
 sleep 30
 
 # 6. Stop services
-docker compose down
+sudo systemctl stop whatsgate
 
 # 7. Perform maintenance tasks:
 # - System updates
-# - Docker updates
+# - Runtime dependency updates
 # - Configuration changes
 # - Database migrations
 
 # 8. Start services
-docker compose up -d
+sudo systemctl restart whatsgate
 
 # 9. Wait for health
 sleep 30
@@ -400,24 +400,24 @@ curl -H "X-API-Key: $API_KEY" \
 BACKUP_DIR="/backups/whatsgate/$(date +%Y%m%d-%H%M%S)"
 
 # 3. Export current state
-docker compose exec whatsgate npm run export -- --output /tmp/export.json
-docker cp whatsgate:/tmp/export.json $BACKUP_DIR/
+npm run export -- --output /tmp/export.json
+cp /tmp/export.json $BACKUP_DIR/
 
 # 4. Stop services
-docker compose down
+sudo systemctl stop whatsgate
 
-# 5. Update version in docker-compose.yml
+# 5. Update version in .env and service manager config
 # Change: image: ghcr.io/rmyndharis/whatsgate:0.1.0
 # To:     image: ghcr.io/rmyndharis/whatsgate:0.2.0
 
 # 6. Pull new image
-docker compose pull
+git pull --ff-only
 
 # 7. Run database migrations (if any)
-docker compose run --rm whatsgate npm run migration:run
+npm run migration:run
 
 # 8. Start services
-docker compose up -d
+sudo systemctl restart whatsgate
 
 # 9. Wait for health
 sleep 30
@@ -452,15 +452,15 @@ curl -H "X-API-Key: $API_KEY" \
 
 ```bash
 # 1. Stop services
-docker compose down
+sudo systemctl stop whatsgate
 
-# 2. Revert docker-compose.yml to previous version
+# 2. Revert .env and service manager config to previous version
 
 # 3. Restore database
 cp $BACKUP_DIR/whatsgate.db ./data/
 
 # 4. Start with old version
-docker compose up -d
+sudo systemctl restart whatsgate
 
 # 5. Verify rollback
 curl -H "X-API-Key: $API_KEY" \
@@ -498,7 +498,7 @@ mkdir -p "$BACKUP_DIR"
 
 # 1. Backup database
 echo "Backing up PostgreSQL..."
-docker compose exec -T postgres pg_dump -U ${DATABASE_USERNAME:-whatsgate} ${DATABASE_NAME:-whatsgate} > "$BACKUP_DIR/database.sql"
+pg_dump -U ${DATABASE_USERNAME:-whatsgate} ${DATABASE_NAME:-whatsgate} > "$BACKUP_DIR/database.sql"
 
 # 2. Backup auth sessions
 echo "Backing up auth sessions..."
@@ -507,7 +507,7 @@ cp -r ./data/.wwebjs_auth "$BACKUP_DIR/"
 # 3. Backup configuration
 echo "Backing up configuration..."
 cp .env "$BACKUP_DIR/"
-cp docker-compose.yml "$BACKUP_DIR/"
+cp .env "$BACKUP_DIR/"
 
 # 4. Backup media (optional, can be large)
 if [ "$BACKUP_MEDIA" = "true" ]; then
@@ -584,7 +584,7 @@ set -e
 
 # 1. Stop services
 echo "Stopping services..."
-docker compose down
+sudo systemctl stop whatsgate
 
 # 2. Extract backup
 echo "Extracting backup..."
@@ -595,9 +595,9 @@ tar -xzf "$BACKUP_FILE" -C "$RESTORE_DIR"
 # 3. Restore database
 if [ -f "$RESTORE_DIR/*/database.sql" ]; then
     echo "Restoring PostgreSQL..."
-    docker compose up -d postgres
+    sudo systemctl start postgresql
     sleep 10
-    docker compose exec -T postgres psql -U ${DATABASE_USERNAME:-whatsgate} ${DATABASE_NAME:-whatsgate} < "$RESTORE_DIR"/*/database.sql
+    psql -U ${DATABASE_USERNAME:-whatsgate} -d ${DATABASE_NAME:-whatsgate} < "$RESTORE_DIR"/*/database.sql
 fi
 
 # 4. Restore auth sessions
@@ -607,16 +607,16 @@ cp -r "$RESTORE_DIR"/*/.wwebjs_auth ./data/
 
 # 5. Restore configuration (optional - review first)
 echo "Configuration files in backup:"
-ls -la "$RESTORE_DIR"/*/.env "$RESTORE_DIR"/*/docker-compose.yml
+ls -la "$RESTORE_DIR"/*/.env "$RESTORE_DIR"/*/.env and service manager config
 read -p "Restore configuration? (yes/no): " RESTORE_CONFIG
 if [ "$RESTORE_CONFIG" = "yes" ]; then
     cp "$RESTORE_DIR"/*/.env .
-    cp "$RESTORE_DIR"/*/docker-compose.yml .
+    cp "$RESTORE_DIR"/*/.env .
 fi
 
 # 6. Start services
 echo "Starting services..."
-docker compose up -d
+sudo systemctl restart whatsgate
 
 # 7. Wait for health
 echo "Waiting for health check..."
@@ -676,8 +676,6 @@ sudo certbot certificates
 
 # Restart nginx/proxy
 sudo systemctl restart nginx
-# or
-docker compose restart nginx
 
 # Verify HTTPS
 curl -v https://api.your-domain.com/health
@@ -698,15 +696,15 @@ curl -v https://api.your-domain.com/health
 df -h
 
 # 2. Find large files
-du -sh /var/lib/docker/*
+du -sh /var/log/*
 du -sh ./data/*
 du -sh ./logs/*
 
 # 3. Clean up:
 
-# A. Docker cleanup
-docker system prune -af
-docker volume prune -f
+# A. System cleanup
+sudo apt autoremove -y
+find ./data -type f -name "*.tmp" -delete
 
 # B. Old logs
 find ./logs -name "*.log" -mtime +7 -delete
@@ -738,15 +736,15 @@ Per Session Requirements:
 - Disk: 100MB base + ~1KB per message
 
 Server Sizing:
-┌──────────────┬─────────┬──────┬───────────┐
-│ Sessions     │ RAM     │ CPU  │ Disk      │
-├──────────────┼─────────┼──────┼───────────┤
-│ 1-3          │ 2 GB    │ 2    │ 20 GB     │
-│ 4-10         │ 4 GB    │ 4    │ 50 GB     │
-│ 11-20        │ 8 GB    │ 8    │ 100 GB    │
-│ 21-50        │ 16 GB   │ 16   │ 200 GB    │
-│ 50+          │ 32 GB+  │ 32+  │ 500 GB+   │
-└──────────────┴─────────┴──────┴───────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚ Sessions     â”‚ RAM     â”‚ CPU  â”‚ Disk      â”‚
+â”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤
+â”‚ 1-3          â”‚ 2 GB    â”‚ 2    â”‚ 20 GB     â”‚
+â”‚ 4-10         â”‚ 4 GB    â”‚ 4    â”‚ 50 GB     â”‚
+â”‚ 11-20        â”‚ 8 GB    â”‚ 8    â”‚ 100 GB    â”‚
+â”‚ 21-50        â”‚ 16 GB   â”‚ 16   â”‚ 200 GB    â”‚
+â”‚ 50+          â”‚ 32 GB+  â”‚ 32+  â”‚ 500 GB+   â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ### Scaling Decision Tree
@@ -787,6 +785,7 @@ External Contacts:
 
 <div align="center">
 
-[← 10 - DevOps & Infrastructure](./10-devops-infrastructure.md) · [Documentation Index](./README.md) · [Next: 12 - Troubleshooting & FAQ →](./12-troubleshooting-faq.md)
+[â† 10 - DevOps & Infrastructure](./10-devops-infrastructure.md) Â· [Documentation Index](./README.md) Â· [Next: 12 - Troubleshooting & FAQ â†’](./12-troubleshooting-faq.md)
 
 </div>
+

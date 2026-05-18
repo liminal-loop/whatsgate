@@ -21,7 +21,6 @@
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License"/>
   <img src="https://img.shields.io/badge/node-26-brightgreen.svg" alt="Node"/>
   <img src="https://img.shields.io/badge/NestJS-11.x-red.svg" alt="NestJS"/>
-  <img src="https://img.shields.io/badge/docker-ready-blue.svg" alt="Docker"/>
   <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6.svg" alt="TypeScript"/>
 </p>
 
@@ -42,7 +41,7 @@
 | 07  | [API Collection](./07-api-collection.md)                         | Example requests and Postman import tips          |
 | 08  | [Development Guidelines](./08-development-guidelines.md)         | Coding standards and workflow                     |
 | 09  | [Testing Strategy](./09-testing-strategy.md)                     | Test types and tooling                            |
-| 10  | [DevOps & Infrastructure](./10-devops-infrastructure.md)         | Docker, deployment, and environment configuration |
+| 10  | [DevOps & Infrastructure](./10-devops-infrastructure.md)         | Runtime deployment and environment configuration   |
 | 11  | [Operational Runbooks](./11-operational-runbooks.md)             | Incident, maintenance, and backup runbooks        |
 | 12  | [Troubleshooting FAQ](./12-troubleshooting-faq.md)               | Common issues and fixes                           |
 | 13  | [Horizontal Scaling](./13-horizontal-scaling.md)                 | Multi-node deployment guidance                    |
@@ -67,7 +66,7 @@ These documents track the current implemented development state only. Planning-o
 
 ## Quick Start
 
-### Option A: Minimal Setup (PostgreSQL, no Docker services)
+### Option A: Local Node.js Setup
 
 ```bash
 # Clone repository
@@ -83,23 +82,6 @@ mkdir -p data/sessions data/media
 
 # Run
 npm run start:dev
-```
-
-Access:
-
-- API: `http://localhost:2785/api`
-- Swagger: `http://localhost:2785/api/docs`
-- Health: `http://localhost:2785/api/health`
-
-### Option B: Docker (PostgreSQL + Redis)
-
-```bash
-# Clone repository
-git clone https://github.com/rmyndharis/whatsgate.git
-cd whatsgate
-
-# Start services
-docker compose up -d
 ```
 
 Access:
@@ -170,7 +152,7 @@ socket.on('message', msg => {
 | WebSocket Events (Socket.IO)    | Ready                         |
 | Multi-session Support           | Ready                         |
 | Web Dashboard                   | Ready                         |
-| Docker + Traefik Deployment     | Ready                         |
+| Node.js Deployment              | Ready                         |
 | Webhooks with HMAC Signature    | Ready                         |
 | PostgreSQL Storage              | Ready                         |
 | API Key Authentication & Roles  | Ready                         |
@@ -194,7 +176,7 @@ socket.on('message', msg => {
 | WebSocket | Socket.IO                     |
 | Database  | PostgreSQL                    |
 | ORM       | TypeORM (synchronize, v1)     |
-| Container | Docker + Docker Compose       |
+| Deployment | Node.js process + PostgreSQL |
 | Dashboard | React + Vite + TanStack Query |
 
 ## Project Structure

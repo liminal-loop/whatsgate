@@ -1,5 +1,7 @@
 # 10 - DevOps & Infrastructure
 
+> Current state: WhatsGate is operated as a Node.js service with external infrastructure (for example PostgreSQL). Docker and docker-compose snippets in this document are legacy references and not the primary deployment path.
+
 ## 10.1 Infrastructure Overview
 
 ```mermaid
@@ -237,12 +239,12 @@ jobs:
           --health-retries 5
     
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '26'
           cache: 'npm'
       
       - name: Install dependencies
@@ -257,7 +259,7 @@ jobs:
           DATABASE_URL: postgresql://test:test@localhost:5432/test
       
       - name: Upload coverage
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v6
         with:
           files: ./coverage/lcov.info
 
@@ -267,7 +269,7 @@ jobs:
     if: github.event_name == 'push'
     
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
