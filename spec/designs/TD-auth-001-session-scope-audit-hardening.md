@@ -5,13 +5,13 @@
 - Design ID: TD-auth-001
 - Spec ID: SPEC-auth-001
 - Owner: Security + Backend Team
-- Status: Draft
+- Status: Implemented (as-built)
 - Created: 2026-05-18
 - Updated: 2026-05-18
 
 ## Architecture Context
 
-Authorization currently validates API key identity, optional IP restrictions, and optional session restrictions. This design standardizes denial reasons and ensures fail-closed behavior is consistently audited.
+Authorization validates API key hash, active/expiry state, optional IP restrictions, and optional session restrictions. Guard passes normalized client IP and route session context into auth validation.
 
 ## Existing Components Reused
 
@@ -20,17 +20,17 @@ Authorization currently validates API key identity, optional IP restrictions, an
 - src/modules/audit/*
 - src/common/services/logger.service.ts
 
-## Proposed Changes by Area
+## Implemented Design by Area
 
-- src/modules/auth/auth.service.ts:
-  - Normalize session-scope denial reason codes.
-  - Emit structured denial metadata.
-- src/modules/auth/guards/api-key.guard.ts:
-  - Ensure session ID extraction is consistent and null-safe.
-- src/modules/auth/auth.service.spec.ts:
-  - Add denial-code and fail-closed regression tests.
-- src/modules/auth/guards/api-key.guard.spec.ts:
-  - Add tests for missing session context and route variants.
+- `src/modules/auth/auth.service.ts`:
+  - `validateApiKey(rawKey, clientIp?, sessionId?)` enforces fail-closed checks for restricted keys.
+  - CIDR parsing and exact IP checks are enforced before session checks.
+  - Successful auth updates usage stats in DB.
+- `src/modules/auth/guards/api-key.guard.ts`:
+  - Extracts API key from `X-API-Key` or `Bearer` header.
+  - Resolves session context from route params and normalizes client IP.
+- Tests:
+  - `auth.service.spec.ts` and `api-key.guard.spec.ts` cover fail-closed and normalization paths.
 
 ## Sequence Flow
 
@@ -56,14 +56,14 @@ sequenceDiagram
 
 ## Data Model and Persistence
 
-- Existing audit model reused.
-- Optional additive metadata fields only if needed.
-- No destructive entity changes.
+- Existing `ApiKey` entity reused.
+- No destructive data model changes.
+- Runtime usage fields are updated per successful request.
 
 ## API / Contract Changes
 
-- No endpoint path changes.
-- Optional stable internal reason-code field in error body if enabled.
+- No endpoint path changes required.
+- Authorization failures surface as `UnauthorizedException` messages.
 
 ## Failure Modes and Recovery
 
@@ -92,5 +92,5 @@ sequenceDiagram
 
 ## Release Strategy
 
-- No feature flag required.
-- Rollout in one patch release with regression tests.
+- Implemented and validated via existing auth/guard unit test suites.
+- No feature flag used.

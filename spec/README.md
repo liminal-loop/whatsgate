@@ -51,3 +51,12 @@ The validator is warning-oriented and does not block CI by default.
 - Technical Design: `spec/designs/TD-auth-001-session-scope-audit-hardening.md`
 - Implementation Plan: `spec/plans/PLAN-auth-001-session-scope-audit-hardening.md`
 - Acceptance Criteria: `spec/acceptance/AC-auth-001-session-scope-audit-hardening.md`
+
+## Reverse-Engineered Implemented Specs
+
+- `spec/features/SPEC-impl-001-session-lifecycle-and-engine-orchestration.md`
+- `spec/features/SPEC-impl-002-auth-api-key-rbac-and-scope-controls.md`
+- `spec/features/SPEC-impl-003-messaging-and-bulk-delivery.md`
+- `spec/features/SPEC-impl-004-webhooks-queue-idempotency-and-hooks.md`
+- `spec/features/SPEC-impl-005-contacts-groups-labels-channels-catalog-and-status.md`
+- `spec/features/SPEC-impl-006-platform-observability-events-plugins-and-ops.md`

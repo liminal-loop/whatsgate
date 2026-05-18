@@ -11,12 +11,12 @@
 
 | AC ID | Scenario | Precondition | Action | Expected Result | Test Level | Automated |
 |------|----------|--------------|--------|-----------------|------------|-----------|
-| AC-001 | Non-final failure remains retriable | webhook attempt=1, maxRetries=3 | Processor handles failure | Status remains retryable, no dead-letter flag | Unit | Yes |
-| AC-002 | Final failure transitions to dead-letter | webhook attempt=3, maxRetries=3 | Processor handles failure | Delivery marked `dead-letter`, failedAt and finalError set | Unit | Yes |
-| AC-003 | Dead-letter hook emitted | final attempt failure | Processor handles failure | `webhook:dead-letter` emitted once with required metadata | Unit | Yes |
-| AC-004 | Query filter returns dead-letter rows | database contains mixed statuses | Request delivery list with `status=dead-letter` | Only dead-letter deliveries returned | Integration | Yes |
-| AC-005 | Existing success path unchanged | webhook target returns 200 | Processor handles delivery | Delivery status remains delivered, no dead-letter fields | Unit | Yes |
-| AC-006 | Secrets are not leaked in logs | failure includes sensitive headers | Processor logs failure | Logs exclude secrets, include delivery identifiers | Unit | Yes |
+| AC-001 | Non-final failure remains retriable | webhook attempt below maxRetries | Processor handles failure | Retries continue with backoff | Unit | Yes |
+| AC-002 | Final failure transitions to dead-letter | final attempt reached | Processor handles failure | Dead-letter persistence | Unit | No (not implemented) |
+| AC-003 | Dead-letter hook emitted | final attempt failure | Processor handles failure | `webhook:dead-letter` emitted | Unit | No (not implemented) |
+| AC-004 | Query filter returns dead-letter rows | mixed delivery states persisted | Query dead-letter status | Filtered dead-letter results returned | Integration | No (not implemented) |
+| AC-005 | Existing success path unchanged | webhook target returns 2xx | Processor handles delivery | Delivery success path unchanged | Unit | Yes |
+| AC-006 | Secrets are not leaked in logs | failure contains sensitive input | Processor logs failure | Sensitive data redacted/omitted | Unit | Partially |
 
 ## Contract Criteria
 
@@ -42,6 +42,6 @@
 
 ## Sign-off
 
-- Product: Pending
-- Engineering: Pending
-- QA: Pending
+- Product: Backlog accepted
+- Engineering: Gap confirmed against source
+- QA: Partial coverage exists; full criteria pending implementation

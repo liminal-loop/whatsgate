@@ -6,26 +6,24 @@
 - Spec ID: SPEC-webhook-001
 - Design ID: TD-webhook-001
 - Owner: Backend Team
-- Status: Draft
+- Status: Backlog (pending implementation)
 
 ## Milestones
 
-1. Model and persistence updates.
-2. Processor transition and hook emission.
-3. Query/filter support and tests.
+1. Define dead-letter persistence model and additive schema update.
+2. Implement terminal-failure transition and dedicated hook event.
+3. Add query/filter API and test coverage.
 
 ## Atomic Task List
 
 | Task ID | File Path | Symbol/Area | Change Type | Depends On | Estimate |
 |--------|-----------|-------------|-------------|------------|----------|
-| T-001 | src/modules/webhook/entities/* | Delivery status enum | Add `dead-letter` value | - | S |
-| T-002 | src/modules/webhook/entities/* | failure metadata fields | Add nullable columns | T-001 | S |
-| T-003 | src/modules/queue/processors/webhook.processor.ts | final-attempt branch | Persist dead-letter state | T-002 | M |
-| T-004 | src/modules/queue/processors/webhook.processor.ts | hook events | Emit `webhook:dead-letter` | T-003 | S |
-| T-005 | src/modules/webhook/webhook.service.ts | delivery list filters | Support `status=dead-letter` | T-001 | S |
-| T-006 | src/modules/webhook/webhook.service.spec.ts | query tests | Add dead-letter filter tests | T-005 | S |
-| T-007 | src/modules/queue/processors/webhook.processor.spec.ts | processor tests | Add final-failure dead-letter assertions | T-003 | S |
-| T-008 | docs/06-api-specification.md | delivery endpoint docs | Add status filter details | T-005 | S |
+| T-001 | src/modules/webhook/entities/* | Delivery status/state model | Planned | - | S |
+| T-002 | src/modules/queue/processors/webhook.processor.ts | terminal-failure transition | Planned | T-001 | M |
+| T-003 | src/modules/queue/processors/webhook.processor.ts | dead-letter hook emission | Planned | T-002 | S |
+| T-004 | src/modules/webhook/* | dead-letter query support | Planned | T-001 | S |
+| T-005 | src/modules/webhook/*.spec.ts | coverage for final-failure state | Planned | T-002 | S |
+| T-006 | docs/06-api-specification.md | contract update | Planned | T-004 | S |
 
 ## Parallelization Groups
 
@@ -42,10 +40,10 @@
 
 ## Definition of Done
 
-- Dead-letter status persisted only on terminal retry failure.
-- New hook emitted with documented payload.
-- Query endpoint supports dead-letter filter.
-- Tests mapped from acceptance criteria pass.
+- Terminal retries are persisted with dead-letter status.
+- Dedicated dead-letter hook is emitted once on terminal failure.
+- Query/filter endpoint exposes dead-letter deliveries.
+- Unit and integration tests pass for all acceptance scenarios.
 
 ## Rollback Plan
 

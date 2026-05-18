@@ -5,14 +5,14 @@
 - Spec ID: SPEC-webhook-001
 - Title: Webhook dead-letter handling and retry observability
 - Owner: Backend Team
-- Status: Draft
+- Status: Partially Implemented (gap identified)
 - Created: 2026-05-18
 - Updated: 2026-05-18
 - Related Requirement IDs: FR-WH-003, FR-WH-005, FR-WH-009, NFR-SE-006, NFR-MT-006
 
 ## Problem Statement
 
-Webhook retries currently stop after max attempts, but operators have limited visibility and no formal dead-letter handling workflow for failed deliveries.
+Webhook delivery retries and observability are implemented, but a first-class dead-letter persistence model and query API are not currently exposed.
 
 ## Business Value
 
@@ -20,33 +20,33 @@ Webhook retries currently stop after max attempts, but operators have limited vi
 - Reduced silent delivery loss.
 - Better operational confidence for production integrations.
 
-## Scope
+## Scope (As-Built + Gap)
 
 ### In Scope
 
-- Persist explicit dead-letter state on final failed webhook attempts.
-- Add query endpoint/filter support for dead-letter deliveries.
-- Emit clear audit and hook events for final failure.
-- Expose retry metadata (attempt, max retries, last error, last tried at).
+- Retry delivery with queue and backoff when queue mode is enabled.
+- Emit hook events and structured logs for delivery success/failure.
+- Include idempotency key and delivery ID in payload/headers.
+- Provide webhook test delivery and CRUD.
 
-### Out of Scope
+### Out of Scope (Current)
 
-- Automatic replay scheduler for dead-letter queue.
-- Cross-session bulk replay UI.
-- Changes to core webhook signature format.
+- First-class persisted dead-letter entity/status.
+- Dead-letter query/filter endpoint.
+- Automatic replay scheduler and UI.
 
 ## User Stories
 
 - As an operator, I want to identify permanently failed webhook deliveries so I can retry or fix target systems.
 - As an integrator, I want detailed retry metadata so I can diagnose failures quickly.
 
-## Functional Requirements
+## Functional Requirements (Current State)
 
-- FR-WH-NEW-001: Mark delivery as `dead-letter` when final attempt fails.
-- FR-WH-NEW-002: Store final failure metadata (`error`, `attempt`, `maxRetries`, `failedAt`).
-- FR-WH-NEW-003: Include dead-letter filters in webhook delivery listing APIs.
-- FR-WH-NEW-004: Emit `webhook:dead-letter` hook event on final failure.
-- FR-WH-NEW-005: Preserve existing retry behavior for non-final attempts.
+- FR-WH-NEW-001: Not implemented.
+- FR-WH-NEW-002: Partially implemented through logs/job metadata, not persisted dead-letter store.
+- FR-WH-NEW-003: Not implemented.
+- FR-WH-NEW-004: Not implemented as dedicated hook name; `webhook:error` exists.
+- FR-WH-NEW-005: Implemented.
 
 ## Non-Functional Requirements
 
@@ -68,9 +68,9 @@ Webhook retries currently stop after max attempts, but operators have limited vi
 
 ## API and Event Contract Changes
 
-- REST: Delivery list endpoint may include `status=dead-letter` filter.
-- Event hooks: Add `webhook:dead-letter` with delivery context.
-- Backward compatibility: Existing endpoints and payload fields unchanged.
+- Implemented REST: session-scoped webhook CRUD + test + global listing.
+- Implemented hooks: `webhook:before`, `webhook:queued`, `webhook:delivered`, `webhook:error`, legacy `webhook:after`.
+- Backward compatibility: existing webhook payload shape retained with idempotency/delivery metadata.
 
 ## Observability
 
@@ -78,13 +78,15 @@ Webhook retries currently stop after max attempts, but operators have limited vi
 - Emit metric candidate: `webhook_dead_letter_total` (future metrics phase).
 - Correlate by `deliveryId` and `sessionId`.
 
-## Open Questions
+## Current Gap Backlog
 
-- Should manual replay be exposed via API in v1.x or deferred?
-- Do we need per-webhook dead-letter retention settings?
+- Add dedicated dead-letter persistence model for terminal failures.
+- Add dead-letter listing/filter API contract.
+- Add explicit `webhook:dead-letter` hook event and acceptance tests.
 
-## Approval
+## Source References
 
-- Product: Pending
-- Engineering: Pending
-- QA: Pending
+- `src/modules/webhook/webhook.service.ts`
+- `src/modules/queue/processors/webhook.processor.ts`
+- `src/modules/webhook/webhook.controller.ts`
+- `src/modules/webhook/webhook.service.spec.ts`

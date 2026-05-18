@@ -5,14 +5,14 @@
 - Spec ID: SPEC-auth-001
 - Title: Session scope and audit hardening for API key authorization
 - Owner: Security + Backend Team
-- Status: Draft
+- Status: Implemented (as-built)
 - Created: 2026-05-18
 - Updated: 2026-05-18
 - Related Requirement IDs: NFR-SE-001, NFR-SE-004, NFR-SE-006, NFR-MT-006
 
 ## Problem Statement
 
-Session-restricted API keys can be misused if request context is incomplete or if denial paths are not consistently audited.
+Session-restricted API keys must deny unauthorized access in a fail-closed manner while preserving useful operational evidence for troubleshooting and audits.
 
 ## Business Value
 
@@ -20,32 +20,33 @@ Session-restricted API keys can be misused if request context is incomplete or i
 - Better forensic traceability during incident response.
 - Stronger confidence in session isolation controls.
 
-## Scope
+## Scope (Implemented)
 
 ### In Scope
 
-- Enforce fail-closed behavior for missing or invalid session context.
-- Standardize authorization denial reason codes.
-- Emit explicit audit events for session-scope denials.
-- Add regression coverage for auth guard and auth service denial paths.
+- Fail-closed denial when `allowedSessions` is configured and request lacks `sessionId`.
+- Fail-closed denial when `sessionId` is not in allowed list.
+- IP restriction checks with exact and CIDR matching.
+- Guard-level session extraction from route params and client IP normalization.
+- Unit coverage in auth service and guard specs.
 
 ### Out of Scope
 
-- RBAC redesign.
-- OAuth/JWT support.
-- Tenant model changes.
+- OAuth/JWT migration.
+- Multi-tenant auth model.
+- IPv6 CIDR range enforcement.
 
 ## User Stories
 
 - As an operator, I want all denied API-key requests to include clear reason codes in audit logs.
 - As a security reviewer, I want session-scoped keys to fail closed when session context is missing.
 
-## Functional Requirements
+## Functional Requirements (As-Built)
 
-- FR-AUTH-NEW-001: Deny session-scoped key usage when route session ID is absent.
-- FR-AUTH-NEW-002: Deny session-scoped key usage when provided session ID is not allowed.
-- FR-AUTH-NEW-003: Persist structured audit event with denial reason and request metadata.
-- FR-AUTH-NEW-004: Keep unrestricted keys behavior unchanged.
+- FR-AUTH-NEW-001: Implemented. Session-scoped keys are denied when session context is missing.
+- FR-AUTH-NEW-002: Implemented. Session-scoped keys are denied when session is not allowed.
+- FR-AUTH-NEW-003: Partially implemented. Structured logging exists; dedicated per-denial audit event taxonomy is limited.
+- FR-AUTH-NEW-004: Implemented. Unrestricted keys continue to work when other checks pass.
 
 ## Non-Functional Requirements
 
@@ -60,26 +61,28 @@ Session-restricted API keys can be misused if request context is incomplete or i
 
 ## Data and Persistence Notes
 
-- No schema-breaking changes expected.
-- Optional additive audit metadata fields allowed under synchronize mode.
-- Rollback approach: disable new denial-code writing while keeping auth checks intact.
+- No breaking schema change is required for the implemented controls.
+- API key usage metadata (`lastUsedAt`, `usageCount`) is persisted on successful auth.
+- Rollback approach: disable strict session validation path while preserving key hash validation.
 
 ## API and Event Contract Changes
 
-- No public API contract change.
-- Internal denial payload gains stable reason-code field.
+- No public API path change.
+- Guard error messages are enforced through unauthorized responses.
 
 ## Observability
 
-- Add/standardize warning logs for denial reasons.
-- Emit audit action identifiers: `auth_denied_missing_session`, `auth_denied_scope_mismatch`.
+- Warning logs for denied IPs and auth errors are implemented.
+- Startup banner logs generated/default key visibility and API docs URL.
 
-## Open Questions
+## Current Gaps
 
-- Should denial reason codes be exposed in API error responses or remain internal-only?
+- Denial reason-code enumeration is not yet formalized as explicit API contract.
+- Audit action vocabulary for all auth denial scenarios can be further standardized.
 
-## Approval
+## Source References
 
-- Product: Pending
-- Engineering: Pending
-- QA: Pending
+- `src/modules/auth/auth.service.ts`
+- `src/modules/auth/guards/api-key.guard.ts`
+- `src/modules/auth/auth.service.spec.ts`
+- `src/modules/auth/guards/api-key.guard.spec.ts`

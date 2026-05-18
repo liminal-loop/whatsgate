@@ -6,24 +6,24 @@
 - Spec ID: SPEC-auth-001
 - Design ID: TD-auth-001
 - Owner: Security + Backend Team
-- Status: Draft
+- Status: Completed (as-built)
 
 ## Milestones
 
-1. Normalize denial reason handling in auth service.
-2. Align guard session context extraction and enforcement.
-3. Expand automated regression tests and docs references.
+1. Fail-closed session restriction enforcement implemented.
+2. Guard extraction and IP normalization implemented.
+3. Regression tests added for auth and guard paths.
 
 ## Atomic Task List
 
 | Task ID | File Path | Symbol/Area | Change Type | Depends On | Estimate |
 |--------|-----------|-------------|-------------|------------|----------|
-| T-001 | src/modules/auth/auth.service.ts | validateApiKey | Add stable denial reason codes | - | S |
-| T-002 | src/modules/auth/auth.service.ts | audit/log payload | Include session denial metadata | T-001 | S |
-| T-003 | src/modules/auth/guards/api-key.guard.ts | session ID extraction | Normalize route param handling | - | S |
-| T-004 | src/modules/auth/auth.service.spec.ts | denial scenarios | Add missing-context and scope-mismatch tests | T-001 | S |
-| T-005 | src/modules/auth/guards/api-key.guard.spec.ts | route tests | Add extraction and null-safe cases | T-003 | S |
-| T-006 | docs/04-security-design.md | auth section | Document denial reason semantics | T-001 | S |
+| T-001 | src/modules/auth/auth.service.ts | validateApiKey | Completed | - | Done |
+| T-002 | src/modules/auth/auth.service.ts | usage/stat updates | Completed | T-001 | Done |
+| T-003 | src/modules/auth/guards/api-key.guard.ts | session/client IP extraction | Completed | - | Done |
+| T-004 | src/modules/auth/auth.service.spec.ts | fail-closed coverage | Completed | T-001 | Done |
+| T-005 | src/modules/auth/guards/api-key.guard.spec.ts | normalization coverage | Completed | T-003 | Done |
+| T-006 | docs/04-security-design.md | control documentation | Completed | T-001 | Done |
 
 ## Parallelization Groups
 
@@ -41,12 +41,11 @@
 ## Definition of Done
 
 - Session-scoped keys fail closed when session context is missing.
-- Denial reasons are stable and auditable.
+- Restricted IP checks fail closed without client IP.
 - Existing non-scoped key behavior remains unchanged.
-- Related auth tests pass and cover edge cases.
+- Related auth/guard tests pass.
 
-## Rollback Plan
+## Residual Follow-ups
 
-- Revert denial reason code mapping changes.
-- Keep strict session-scope enforcement active.
-- Retain audit compatibility fields.
+- Formalize denial reason-code taxonomy if public exposure is desired.
+- Extend CIDR support to IPv6 if required.

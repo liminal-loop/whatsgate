@@ -5,13 +5,13 @@
 - Design ID: TD-webhook-001
 - Spec ID: SPEC-webhook-001
 - Owner: Backend Team
-- Status: Draft
+- Status: Partially Implemented (as-built + gap)
 - Created: 2026-05-18
 - Updated: 2026-05-18
 
 ## Architecture Context
 
-Webhook delivery currently retries up to configured max attempts from queue workers. On final failure, error hooks are emitted, but dead-letter state is not formally modeled for downstream troubleshooting.
+Webhook delivery retries are implemented via queue (when enabled) with backoff and attempts. Final failure handling currently emits error hooks/logs but does not persist first-class dead-letter state.
 
 ## Existing Components Reused
 
@@ -20,17 +20,15 @@ Webhook delivery currently retries up to configured max attempts from queue work
 - `src/modules/audit/*`
 - Existing hook manager (`webhook:error` semantics)
 
-## Proposed Changes by Area
+## Implemented Design by Area
 
-- `src/modules/queue/processors/webhook.processor.ts`:
-  - Add dead-letter transition on final failure.
-  - Emit `webhook:dead-letter` hook payload.
 - `src/modules/webhook/webhook.service.ts`:
-  - Support querying dead-letter delivery status.
-- `src/modules/webhook/entities/*`:
-  - Extend delivery entity with dead-letter metadata fields.
-- `src/modules/webhook/dto/*`:
-  - Add optional filter/status enum values.
+  - Matches events, builds payload with idempotency/delivery IDs, and dispatches via queue or direct HTTP.
+  - Emits hooks for before/queued/delivered/error.
+- `src/modules/queue/processors/webhook.processor.ts`:
+  - Handles queued delivery attempts and final-attempt error behavior.
+- `src/modules/webhook/webhook.controller.ts`:
+  - Implements webhook CRUD and test endpoint.
 
 ## Sequence Flow
 
@@ -55,21 +53,14 @@ sequenceDiagram
 
 ## Data Model and Persistence
 
-- Additive changes only:
-  - `status` includes `dead-letter`.
-  - `finalError` (nullable text).
-  - `failedAt` (nullable timestamp).
-  - `attempt` and `maxRetries` retained for reporting.
-- Synchronize considerations:
-  - Nullable/additive to avoid destructive schema operations in v1.
-- Rollback:
-  - Leave additive columns in place; stop writing dead-letter state.
+- Webhook definitions are persisted.
+- Attempt/failure context exists in runtime job metadata and logs.
+- Dedicated dead-letter persistence schema is not currently implemented.
 
 ## API / Contract Changes
 
-- Delivery query endpoint adds optional status filter value `dead-letter`.
-- Hook event `webhook:dead-letter` payload includes:
-  - `webhookId`, `deliveryId`, `sessionId`, `attempt`, `maxRetries`, `error`.
+- Existing webhook CRUD/test contracts are implemented.
+- Dead-letter query/filter and dedicated hook event are pending backlog work.
 
 ## Failure Modes and Recovery
 
@@ -99,10 +90,8 @@ sequenceDiagram
 - E2E:
   - Optional queue-enabled flow verifies terminal-failure visibility.
 
-## Release Strategy
+## Gap Design Delta (Pending)
 
-- Feature flag: not required.
-- Rollout:
-  1. Deploy additive schema changes (synchronize).
-  2. Enable processor dead-letter transition logic.
-  3. Observe logs/hooks for one release cycle.
+- Add dead-letter persistence model for terminal failures.
+- Expose dead-letter listing/filter API.
+- Emit dedicated `webhook:dead-letter` hook with stable payload contract.
