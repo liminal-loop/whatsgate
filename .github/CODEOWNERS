@@ -1,0 +1,8 @@
+# Default ownership
+* @liminal-loop
+
+# CI/CD and governance-critical paths
+/.github/workflows/ @liminal-loop
+/.github/dependabot.yml @liminal-loop
+/spec/ @liminal-loop
+/docs/ @liminal-loop
