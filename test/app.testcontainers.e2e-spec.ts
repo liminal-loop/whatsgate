@@ -1,34 +1,21 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
+jest.mock('archiver', () => ({ create: jest.fn() }));
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { Response } from 'supertest';
 import { App } from 'supertest/types';
-
-interface PostgresContainerInstance {
-  getHost(): string;
-  getPort(): number;
-  getDatabase(): string;
-  getUsername(): string;
-  getPassword(): string;
-  stop(): Promise<void>;
-}
+import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 
 const runTestcontainersE2E = process.env.RUN_TESTCONTAINERS_E2E === 'true';
 const describeIf = runTestcontainersE2E ? describe : describe.skip;
 
 describeIf('App (e2e, testcontainers)', () => {
   let app: INestApplication<App>;
-  let container: PostgresContainerInstance | null = null;
+  let container: StartedPostgreSqlContainer | null = null;
 
   beforeAll(async () => {
-    const moduleName = 'testcontainers';
-    const { PostgreSqlContainer } = (await import(moduleName)) as {
-      PostgreSqlContainer: new (image?: string) => {
-        start(): Promise<PostgresContainerInstance>;
-      };
-    };
-
+    process.env.TESTCONTAINERS_RYUK_DISABLED = 'true';
     container = await new PostgreSqlContainer('postgres:16-alpine').start();
 
     process.env.DATABASE_HOST = container.getHost();
@@ -40,7 +27,8 @@ describeIf('App (e2e, testcontainers)', () => {
     process.env.QUEUE_ENABLED = 'false';
     process.env.REDIS_ENABLED = 'false';
 
-    const { AppModule } = (await import('./../src/app.module')) as {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { AppModule } = require('./../src/app.module') as {
       AppModule: unknown;
     };
 
@@ -55,7 +43,14 @@ describeIf('App (e2e, testcontainers)', () => {
 
   afterAll(async () => {
     if (app) {
-      await app.close();
+      try {
+        await app.close();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!message.includes('DataSource element')) {
+          throw error;
+        }
+      }
     }
 
     if (container) {
