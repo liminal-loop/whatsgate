@@ -2,30 +2,27 @@
 
 ## 14.1 Overview
 
-This document provides a comprehensive guide for migrating WhatsGate, including:
-
-- Database migration (SQLite → PostgreSQL)
-- Version upgrades (v0.1 → v0.2 → v1.0)
-- Transfer session authentication state
-- Rollback procedures
+This document provides a comprehensive guide for migrating WhatsGate across versions and environments.
 
 ```mermaid
 flowchart TB
     subgraph Migration Types
-        DB[Database Migration]
         VER[Version Upgrade]
         ENV[Environment Migration]
+        STORE[Storage Migration]
     end
 
     subgraph Targets
-        DB --> PG[SQLite → PostgreSQL]
-        DB --> SCALE[Single → Multi-node]
         VER --> MINOR[Minor Upgrade]
         VER --> MAJOR[Major Upgrade]
         ENV --> DEV[Dev → Staging]
         ENV --> PROD[Staging → Production]
+        STORE --> S3[Local → S3/MinIO]
     end
 ```
+
+> [!NOTE]
+> WhatsGate uses **PostgreSQL exclusively**. There is no SQLite support and no SQLite-to-PostgreSQL migration path.
 
 ## 14.2 Pre-Migration Checklist
 
@@ -63,423 +60,80 @@ flowchart TB
 - [ ] New version tested in staging
 ```
 
-## 14.3 Database Migration: SQLite → PostgreSQL
+## 14.3 Storage Migration (Local ↔ S3/MinIO)
 
-### When to Migrate
+WhatsGate supports migrating media files between local filesystem and S3-compatible storage backends.
 
-```mermaid
-flowchart TD
-    A[Current Setup] --> B{Check Conditions}
-    B -->|Sessions > 5| C[Consider PostgreSQL]
-    B -->|Messages > 100K| C
-    B -->|Need HA| C
-    B -->|Concurrent writes high| C
-    B -->|Sessions ≤ 5| D[Stay with SQLite]
-    B -->|Low volume| D
-    C --> E[Plan Migration]
-    D --> F[Optimize SQLite]
-```
+### When to Migrate Storage
 
-| Condition          | SQLite OK  | Migrate to PostgreSQL |
-| ------------------ | ---------- | --------------------- |
-| Sessions           | 1-5        | 6+                    |
-| Messages/day       | < 10,000   | > 10,000              |
-| Concurrent users   | < 10       | > 10                  |
-| High Availability  | Not needed | Required              |
-| Horizontal scaling | Not needed | Required              |
+| Condition              | Local Storage OK | Migrate to S3/MinIO |
+| ---------------------- | ---------------- | ------------------- |
+| Single node            | ✅               | Optional            |
+| Horizontal scaling     | ❌               | Required            |
+| Media files > 10 GB    | ⚠️ Manage disk   | Recommended         |
+| Multi-region access    | ❌               | Required            |
 
-### API-Based Migration (Recommended for v0.2+)
-
-WhatsGate v0.2+ includes built-in migration API endpoints that leverage the **Dual-Database Architecture**:
+### Migration Steps
 
 ```bash
-# Step 1: Export all Data DB tables
-curl -s 'http://localhost:2785/api/infra/export-data' \
-  -H 'X-API-Key: YOUR_KEY' > data-backup.json
+# Step 1: Check current storage configuration
+cat data/.env.generated | grep STORAGE_TYPE
 
-# Step 2: Change database configuration in .env or Dashboard
-# From: DATABASE_TYPE=sqlite
-# To:   DATABASE_TYPE=postgres
-#       POSTGRES_BUILTIN=true
+# Step 2: Update .env to use S3/MinIO
+STORAGE_TYPE=s3
+S3_BUCKET=whatsgate-media
+S3_REGION=us-east-1
+S3_ACCESS_KEY=your-access-key
+S3_SECRET_KEY=your-secret-key
+# Optional: for MinIO
+S3_ENDPOINT=http://minio:9000
 
-# Step 3: Restart with new configuration
-docker compose --profile with-dashboard --profile with-proxy up -d
-
-# Step 4: Import data to new database
-curl -X POST 'http://localhost:2785/api/infra/import-data' \
-  -H 'X-API-Key: YOUR_KEY' \
-  -H 'Content-Type: application/json' \
-  -d @data-backup.json
-```
-
-> [!NOTE]
-> **Dual-Database Architecture**
->
-> WhatsGate separates databases:
->
-> - **Main DB** (SQLite): API keys, audit logs - never migrated, always local
-> - **Data DB** (Pluggable): Sessions, webhooks, messages - this is what gets migrated
->
-> See [05 - Database Design: Dual-Database Architecture](./05-database-design.md#dual-database-architecture)
-
-**Export Response Example:**
-
-```json
-{
-  "exportedAt": "2026-02-05T02:30:00.000Z",
-  "dataDbType": "sqlite",
-  "tables": {
-    "sessions": [...],
-    "webhooks": [...],
-    "messages": [...],
-    "messageBatches": [...]
-  },
-  "counts": {
-    "sessions": 5,
-    "webhooks": 12,
-    "messages": 1500,
-    "messageBatches": 3
-  }
-}
-```
-
-### Storage Migration (Local ↔ S3/MinIO)
-
-WhatsGate v0.2+ supports migrating media files between storage backends:
-
-```bash
-# Step 1: Check current storage file count
-curl -s 'http://localhost:2785/api/infra/storage/files/count' \
-  -H 'X-API-Key: YOUR_KEY'
-# Response: { "storageType": "local", "count": 150, "sizeBytes": 15000000 }
-
-# Step 2: Export all files as tar.gz
-curl -s 'http://localhost:2785/api/infra/storage/export' \
-  -H 'X-API-Key: YOUR_KEY'
-# Response: { "message": "Storage export completed", "download": "/app/data/storage-export-xxx.tar.gz" }
-
-# Step 3: Change storage configuration
-# From: STORAGE_TYPE=local
-# To:   STORAGE_TYPE=s3
-#       MINIO_BUILTIN=true  # or false for external S3
-
-# Step 4: Restart with new configuration
+# Step 3: Restart WhatsGate with new config
 docker compose up -d
 
-# Step 5: Import files to new storage
-curl -X POST 'http://localhost:2785/api/infra/storage/import' \
-  -H 'X-API-Key: YOUR_KEY' \
-  -H 'Content-Type: application/json' \
-  -d '{"filePath": "/app/data/storage-export-xxx.tar.gz"}'
+# Step 4: Manually copy existing media files to S3/MinIO
+# Using the AWS CLI or MinIO Client (mc)
+aws s3 sync ./data/media s3://whatsgate-media/
+# or
+mc mirror ./data/media myminio/whatsgate-media/
 ```
-
-| Scenario                     | Support | Method                   |
-| ---------------------------- | ------- | ------------------------ |
-| Local → Built-in MinIO       | ✅      | Export → Config → Import |
-| Local → External S3          | ✅      | Export → Config → Import |
-| Built-in MinIO → External S3 | ✅      | Export → Config → Import |
-| S3 → Local                   | ✅      | Export → Config → Import |
 
 ### Redis Migration (Cache)
 
-Redis in WhatsGate is used **only for caching** with TTL-based expiration. Cache data is ephemeral and automatically regenerates from the database.
-
-**No migration API needed** - just change configuration:
+Redis in WhatsGate caches data with TTL-based expiration. Cache data is ephemeral and automatically regenerates from the database.
 
 ```bash
-# Switch from built-in to external Redis
+# Switch from no cache to Redis
 REDIS_ENABLED=true
-REDIS_BUILTIN=false      # false = external Redis
 REDIS_HOST=your-redis-host.com
 REDIS_PORT=6379
 REDIS_PASSWORD=optional
 ```
 
-| Scenario                  | Support | Notes                        |
-| ------------------------- | ------- | ---------------------------- |
-| Built-in → External Redis | ✅      | Config change only           |
-| External → Built-in Redis | ✅      | Config change only           |
-| Enable → Disable Redis    | ✅      | App uses memory fallback     |
-| Disable → Enable Redis    | ✅      | Cache rebuilds automatically |
+| Scenario               | Notes                          |
+| ---------------------- | ------------------------------ |
+| Enable Redis           | Config change only             |
+| Disable Redis          | App uses memory fallback       |
+| Switch Redis instances | Cache rebuilds automatically   |
 
-> [!TIP]
-> **Cache Warm-up**: After switching Redis instances, the cache will automatically rebuild as requests come in. No data migration is necessary.
-
-### BullMQ Migration (Queue System)
+### BullMQ (Queue) Migration
 
 BullMQ stores job data in Redis. When switching Redis instances, pending jobs may be lost.
 
-**Best Practice - Drain Queue Before Switching:**
-
 ```bash
-# Step 1: Check queue status via Bull Board
+# Step 1: Check queue status
 # Visit: http://localhost:2785/admin/queues
+# Wait for MESSAGE and WEBHOOK queues to be empty
 
-# Step 2: Wait until MESSAGE and WEBHOOK queues are empty
-# Or check via API:
-curl -s 'http://localhost:2785/api/infra/status' \
-  -H 'X-API-Key: YOUR_KEY' | jq '.queue'
-# Wait for: pending: 0
-
-# Step 3: Change Redis configuration
+# Step 2: Change Redis configuration in .env
 REDIS_HOST=new-redis-host.com
 
-# Step 4: Restart application
+# Step 3: Restart application
 docker compose up -d
 ```
 
-| Scenario                  | Support | Notes             |
-| ------------------------- | ------- | ----------------- |
-| Queue Disabled → Enabled  | ✅      | Config change     |
-| Queue Enabled → Disabled  | ⚠️      | Drain queue first |
-| Built-in → External Redis | ⚠️      | Drain queue first |
-
 > [!WARNING]
-> **Job Loss Prevention**: Always ensure the MESSAGE and WEBHOOK queues are empty before switching Redis instances. Check `/admin/queues` dashboard.
-
-### Infrastructure Migration Summary
-
-| Component    | Migration Method     | API Endpoint                                             |
-| ------------ | -------------------- | -------------------------------------------------------- |
-| **Database** | Export/Import JSON   | `/api/infra/export-data`, `/api/infra/import-data`       |
-| **Storage**  | Export/Import tar.gz | `/api/infra/storage/export`, `/api/infra/storage/import` |
-| **Redis**    | Config change only   | N/A (cache auto-rebuilds)                                |
-| **BullMQ**   | Drain then config    | N/A (wait for empty queues)                              |
-
-### Migration Script (Legacy)
-
-```typescript
-// scripts/migrate-sqlite-to-postgres.ts
-
-import { DataSource } from 'typeorm';
-import * as sqlite3 from 'sqlite3';
-import { Client } from 'pg';
-
-interface MigrationConfig {
-  sqlitePath: string;
-  postgresUrl: string;
-  batchSize: number;
-}
-
-interface MigrationResult {
-  table: string;
-  rowsMigrated: number;
-  duration: number;
-  errors: string[];
-}
-
-async function migrateSqliteToPostgres(config: MigrationConfig): Promise<MigrationResult[]> {
-  const results: MigrationResult[] = [];
-
-  // 1. Connect to both databases
-  console.log('🔌 Connecting to databases...');
-
-  const sqliteDb = new sqlite3.Database(config.sqlitePath);
-  const pgClient = new Client({ connectionString: config.postgresUrl });
-  await pgClient.connect();
-
-  // 2. Get list of tables
-  const tables = await getSqliteTables(sqliteDb);
-  console.log(`📋 Found ${tables.length} tables to migrate`);
-
-  // 3. Migration order (respect foreign keys)
-  const migrationOrder = [
-    'sessions',
-    'api_keys',
-    'webhooks',
-    'contacts',
-    'messages',
-    'media_files',
-    'webhook_logs',
-    'audit_logs',
-  ];
-
-  // 4. Migrate each table
-  for (const table of migrationOrder) {
-    if (!tables.includes(table)) continue;
-
-    const startTime = Date.now();
-    const result = await migrateTable(sqliteDb, pgClient, table, config.batchSize);
-    result.duration = Date.now() - startTime;
-    results.push(result);
-
-    console.log(`✅ ${table}: ${result.rowsMigrated} rows in ${result.duration}ms`);
-  }
-
-  // 5. Reset sequences
-  await resetPostgresSequences(pgClient, migrationOrder);
-
-  // 6. Cleanup
-  sqliteDb.close();
-  await pgClient.end();
-
-  return results;
-}
-
-async function migrateTable(
-  sqlite: sqlite3.Database,
-  pg: Client,
-  table: string,
-  batchSize: number,
-): Promise<MigrationResult> {
-  const result: MigrationResult = {
-    table,
-    rowsMigrated: 0,
-    duration: 0,
-    errors: [],
-  };
-
-  return new Promise(resolve => {
-    let offset = 0;
-
-    const processBatch = () => {
-      sqlite.all(`SELECT * FROM ${table} LIMIT ${batchSize} OFFSET ${offset}`, async (err, rows: any[]) => {
-        if (err) {
-          result.errors.push(err.message);
-          resolve(result);
-          return;
-        }
-
-        if (rows.length === 0) {
-          resolve(result);
-          return;
-        }
-
-        // Insert into PostgreSQL
-        for (const row of rows) {
-          try {
-            const columns = Object.keys(row);
-            const values = Object.values(row);
-            const placeholders = values.map((_, i) => `$${i + 1}`).join(', ');
-
-            await pg.query(
-              `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})
-                 ON CONFLICT DO NOTHING`,
-              values,
-            );
-            result.rowsMigrated++;
-          } catch (insertErr: any) {
-            result.errors.push(`Row error: ${insertErr.message}`);
-          }
-        }
-
-        offset += batchSize;
-        processBatch();
-      });
-    };
-
-    processBatch();
-  });
-}
-
-async function resetPostgresSequences(pg: Client, tables: string[]): Promise<void> {
-  for (const table of tables) {
-    try {
-      await pg.query(`
-        SELECT setval(
-          pg_get_serial_sequence('${table}', 'id'),
-          COALESCE((SELECT MAX(id) FROM ${table}), 0) + 1,
-          false
-        )
-      `);
-    } catch (err) {
-      // Table might not have serial id
-    }
-  }
-}
-
-function getSqliteTables(db: sqlite3.Database): Promise<string[]> {
-  return new Promise((resolve, reject) => {
-    db.all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'", (err, rows: any[]) => {
-      if (err) reject(err);
-      else resolve(rows.map(r => r.name));
-    });
-  });
-}
-
-// CLI Entry point
-const config: MigrationConfig = {
-  sqlitePath: process.env.SQLITE_PATH || './data/whatsgate.db',
-  postgresUrl: process.env.DATABASE_URL || 'postgresql://user:pass@localhost:5432/whatsgate',
-  batchSize: parseInt(process.env.BATCH_SIZE || '1000'),
-};
-
-migrateSqliteToPostgres(config)
-  .then(results => {
-    console.log('\n📊 Migration Summary:');
-    console.table(
-      results.map(r => ({
-        Table: r.table,
-        Rows: r.rowsMigrated,
-        'Time (ms)': r.duration,
-        Errors: r.errors.length,
-      })),
-    );
-  })
-  .catch(console.error);
-```
-
-### Step-by-Step Migration
-
-```bash
-# Step 1: Stop WhatsGate
-docker compose down
-
-# Step 2: Backup current data
-cp -r ./data ./data-backup-$(date +%Y%m%d)
-docker exec whatsgate-db pg_dump -U postgres whatsgate > backup.sql
-
-# Step 3: Setup PostgreSQL (if not exists)
-docker compose -f docker-compose.postgres.yml up -d postgres
-
-# Step 4: Run migration script
-npx ts-node scripts/migrate-sqlite-to-postgres.ts
-
-# Step 5: Update environment
-export DATABASE_ADAPTER=postgresql
-export DATABASE_URL=postgresql://user:pass@localhost:5432/whatsgate
-
-# Step 6: Verify migration
-psql $DATABASE_URL -c "SELECT COUNT(*) FROM sessions;"
-psql $DATABASE_URL -c "SELECT COUNT(*) FROM messages;"
-
-# Step 7: Start with PostgreSQL
-docker compose -f docker-compose.postgres.yml up -d
-
-# Step 8: Verify functionality
-curl http://localhost:2785/health
-```
-
-### Verification Queries
-
-```sql
--- Compare row counts
--- Run on both SQLite and PostgreSQL
-
--- Sessions
-SELECT 'sessions' as table_name, COUNT(*) as count FROM sessions
-UNION ALL
-SELECT 'messages', COUNT(*) FROM messages
-UNION ALL
-SELECT 'contacts', COUNT(*) FROM contacts
-UNION ALL
-SELECT 'webhooks', COUNT(*) FROM webhooks
-UNION ALL
-SELECT 'api_keys', COUNT(*) FROM api_keys;
-
--- Verify foreign key integrity
-SELECT m.id, m.session_id
-FROM messages m
-LEFT JOIN sessions s ON m.session_id = s.id
-WHERE s.id IS NULL;
-
--- Check for data integrity
-SELECT session_id, COUNT(*) as msg_count
-FROM messages
-GROUP BY session_id
-ORDER BY msg_count DESC
-LIMIT 10;
-```
+> Always drain the MESSAGE and WEBHOOK queues before switching Redis instances to prevent job loss.
 
 ## 14.4 Session Auth State Transfer
 
@@ -524,16 +178,17 @@ rsync -avz --progress \
     "old-server:${SOURCE_DIR}/session-${SESSION_ID}/" \
     "${TARGET_DIR}/session-${SESSION_ID}/"
 
-# Copy database record
+# Copy database record via PostgreSQL dump
 echo "📄 Exporting session record..."
-ssh old-server "sqlite3 /data/whatsgate.db \
-    \"SELECT * FROM sessions WHERE id='${SESSION_ID}'\" \
-    -csv" > session_record.csv
+ssh old-server "docker compose exec -T postgres psql -U whatsgate whatsgate \
+    -c \"COPY (SELECT * FROM sessions WHERE id='${SESSION_ID}') TO STDOUT WITH CSV HEADER\"" \
+    > session_record.csv
 
 # Import to new database
 echo "📥 Importing session record..."
-ssh new-server "sqlite3 /data/whatsgate.db \
-    \".import session_record.csv sessions\""
+scp session_record.csv new-server:/tmp/session_record.csv
+ssh new-server "docker compose exec -T postgres psql -U whatsgate whatsgate \
+    -c \"\COPY sessions FROM '/tmp/session_record.csv' WITH CSV HEADER ON CONFLICT DO NOTHING\""
 
 # Start new server
 echo "▶️ Starting new server..."
@@ -747,8 +402,11 @@ docker compose down
 # 3. Run database migrations
 echo "🔄 Running migrations..."
 docker run --rm \
-  -v $(pwd)/data:/app/data \
-  -e DATABASE_URL=sqlite:///app/data/whatsgate.db \
+  -e DATABASE_HOST=${DATABASE_HOST:-localhost} \
+  -e DATABASE_PORT=${DATABASE_PORT:-5432} \
+  -e DATABASE_NAME=${DATABASE_NAME:-whatsgate} \
+  -e DATABASE_USERNAME=${DATABASE_USERNAME:-whatsgate} \
+  -e DATABASE_PASSWORD=${DATABASE_PASSWORD} \
   ghcr.io/rmyndharis/whatsgate:0.2.0 \
   npm run migration:run
 
@@ -757,14 +415,15 @@ echo "⚙️ Migrating configuration..."
 cat > .env.new << 'EOF'
 # WhatsGate v0.2.x Configuration
 
-# Database (unchanged if using SQLite)
-DATABASE_ADAPTER=sqlite
-DATABASE_URL=sqlite:./data/whatsgate.db
+# Database (PostgreSQL required)
+DATABASE_HOST=${DATABASE_HOST:-localhost}
+DATABASE_PORT=${DATABASE_PORT:-5432}
+DATABASE_NAME=${DATABASE_NAME:-whatsgate}
+DATABASE_USERNAME=${DATABASE_USERNAME:-whatsgate}
+DATABASE_PASSWORD=${DATABASE_PASSWORD}
 
 # New in v0.2: API Key Authentication
 API_KEY_ENABLED=true
-# Generate with: openssl rand -hex 32
-API_KEY=your-generated-api-key
 
 # Webhook (now managed via API, but can set default)
 DEFAULT_WEBHOOK_URL=${WEBHOOK_URL:-}
@@ -955,11 +614,7 @@ docker compose down
 # 2. Restore database
 echo "📥 Restoring database..."
 if [ -f "$BACKUP_DIR/database.sql" ]; then
-    # PostgreSQL
     psql $DATABASE_URL < "$BACKUP_DIR/database.sql"
-else
-    # SQLite
-    cp "$BACKUP_DIR/whatsgate.db" ./data/
 fi
 
 # 3. Restore auth sessions
@@ -1245,15 +900,11 @@ async function fullImport(options: ImportOptions): Promise<void> {
 ### Debug Commands
 
 ```bash
-# Check database integrity
-sqlite3 ./data/whatsgate.db "PRAGMA integrity_check;"
+# Check database integrity (PostgreSQL)
+docker compose exec postgres psql -U whatsgate whatsgate -c "SELECT count(*) FROM sessions;"
 
 # Verify auth session files
-ls -la ./data/.wwebjs_auth/session-*/
-
-# Check file permissions
-stat ./data/whatsgate.db
-stat ./data/.wwebjs_auth
+ls -la ./data/sessions/
 
 # Verify PostgreSQL connection
 psql $DATABASE_URL -c "SELECT version();"

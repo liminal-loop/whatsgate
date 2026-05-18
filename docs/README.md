@@ -87,7 +87,7 @@ Access:
 - Swagger: `http://localhost:2785/api/docs`
 - Health: `http://localhost:2785/api/health`
 
-### Option B: Docker (Traefik + API + Dashboard)
+### Option B: Docker (PostgreSQL + Redis)
 
 ```bash
 # Clone repository
@@ -100,10 +100,9 @@ docker compose up -d
 
 Access:
 
-- Dashboard: `http://localhost:2886`
 - API: `http://localhost:2785/api`
 - Swagger: `http://localhost:2785/api/docs`
-- Traefik (optional): `http://localhost:2886/api`
+- Health: `http://localhost:2785/api/health`
 
 ### API Key
 

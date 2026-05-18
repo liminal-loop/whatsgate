@@ -25,9 +25,10 @@ timeline
                   : Stable release
 
     section v0.2.0 - Developer Tools
-        Q2 2026 : JavaScript/Node.js SDK
-                : Python SDK
-                : Docs Site
+        Q2-Q3 2026 : JavaScript/Node.js SDK (in-repo preview)
+                   : Python SDK (in-repo preview)
+                   : Publish to npm & PyPI
+                   : Docs Site
 
     section v0.3.0 - Observability
         Q3 2026 : Prometheus Metrics
@@ -40,14 +41,14 @@ timeline
 
 ### Release Summary
 
-| Version | Focus                       | Status      |
-| ------- | --------------------------- | ----------- |
-| v0.0.1  | MVP - Basic API             | ✅ Released |
-| v0.0.2  | Production Ready            | ✅ Released |
-| v0.1.5  | Security Hardening & Deps  | ✅ Released |
-| v0.2.0  | SDK & Developer Tools       | 🔄 Preview  |
-| v0.3.0  | Performance & Observability | 📋 Planned  |
-| v1.0.0  | Enterprise Ready            | 📋 Planned  |
+| Version | Focus                       | Status           |
+| ------- | --------------------------- | ---------------- |
+| v0.0.1  | MVP - Basic API             | ✅ Released      |
+| v0.0.2  | Production Ready            | ✅ Released      |
+| v0.1.5  | Security Hardening & Deps   | ✅ Released      |
+| v0.2.0  | SDK & Developer Tools       | 🔄 In Progress   |
+| v0.3.0  | Performance & Observability | 📋 Planned       |
+| v1.0.0  | Enterprise Ready            | 📋 Planned       |
 
 ### Risk Buffer
 
@@ -210,7 +211,7 @@ flowchart TB
 
 | Feature        | Priority | Status |
 | -------------- | -------- | ------ |
-| SQLite storage | P0       | ✅     |
+| PostgreSQL storage | P0       | ✅     |
 | Docker support | P0       | ✅     |
 | Health check   | P1       | ✅     |
 | Swagger docs   | P0       | ✅     |

@@ -365,12 +365,12 @@ curl -H "X-API-Key: $API_KEY" \
 **Solutions:**
 
 ```sql
--- SQLite: Add indexes
+-- Add indexes (PostgreSQL)
 CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id);
 CREATE INDEX IF NOT EXISTS idx_messages_created_at ON messages(created_at);
 CREATE INDEX IF NOT EXISTS idx_contacts_session_id ON contacts(session_id);
 
--- PostgreSQL: Analyze tables
+-- Analyze tables
 ANALYZE sessions;
 ANALYZE messages;
 ANALYZE contacts;
@@ -393,43 +393,23 @@ cache:
 
 ## 12.5 Database Issues
 
-### Issue: Database Locked (SQLite)
+### Issue: Too Many Connections to PostgreSQL
 
 **Symptoms:**
-- "SQLITE_BUSY" errors
-- "database is locked" messages
-- Write operations failing
+- "too many connections" error from PostgreSQL
+- Connection pool exhausted
 
 **Solutions:**
 
 ```bash
-# Check for long-running queries
-sqlite3 ./data/whatsgate.db ".timeout 30000"
+# Increase pool size in .env
+DATABASE_POOL_SIZE=20
 
-# Increase timeout in configuration
-DATABASE_SQLITE_BUSY_TIMEOUT=30000
+# Check active connections
+docker compose exec postgres psql -U whatsgate -c "SELECT count(*) FROM pg_stat_activity;"
 
-# Check WAL mode
-sqlite3 ./data/whatsgate.db "PRAGMA journal_mode;"
-# Should return: wal
-
-# Enable WAL mode
-sqlite3 ./data/whatsgate.db "PRAGMA journal_mode=WAL;"
-```
-
-**When to Migrate to PostgreSQL:**
-
-```mermaid
-flowchart TD
-    A[SQLite Issues] --> B{Concurrent sessions?}
-    B -->|> 5| C[Migrate to PostgreSQL]
-    B -->|≤ 5| D{Write-heavy?}
-    D -->|Yes| C
-    D -->|No| E[Optimize SQLite]
-
-    E --> E1[Enable WAL mode]
-    E --> E2[Increase timeout]
-    E --> E3[Add indexes]
+# Check max connections setting
+docker compose exec postgres psql -U whatsgate -c "SHOW max_connections;"
 ```
 
 ### Issue: Database Migration Failed
@@ -735,7 +715,7 @@ When creating GitHub issue, include:
 - WhatsGate version: x.x.x
 - Docker version: x.x.x
 - OS: Ubuntu 22.04 / macOS / Windows
-- Database: SQLite / PostgreSQL
+- Database: PostgreSQL
 - Sessions count: X
 
 ## Issue Description

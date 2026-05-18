@@ -497,15 +497,8 @@ echo "Starting backup to $BACKUP_DIR"
 mkdir -p "$BACKUP_DIR"
 
 # 1. Backup database
-if [ "$DATABASE_ADAPTER" = "postgresql" ]; then
-    echo "Backing up PostgreSQL..."
-    docker compose exec -T postgres pg_dump -U postgres whatsgate > "$BACKUP_DIR/database.sql"
-else
-    echo "Backing up SQLite..."
-    # Use SQLite online backup
-    docker compose exec whatsgate sqlite3 /app/data/whatsgate.db ".backup /tmp/backup.db"
-    docker cp whatsgate:/tmp/backup.db "$BACKUP_DIR/whatsgate.db"
-fi
+echo "Backing up PostgreSQL..."
+docker compose exec -T postgres pg_dump -U ${DATABASE_USERNAME:-whatsgate} ${DATABASE_NAME:-whatsgate} > "$BACKUP_DIR/database.sql"
 
 # 2. Backup auth sessions
 echo "Backing up auth sessions..."
@@ -604,10 +597,7 @@ if [ -f "$RESTORE_DIR/*/database.sql" ]; then
     echo "Restoring PostgreSQL..."
     docker compose up -d postgres
     sleep 10
-    docker compose exec -T postgres psql -U postgres whatsgate < "$RESTORE_DIR"/*/database.sql
-elif [ -f "$RESTORE_DIR/*/whatsgate.db" ]; then
-    echo "Restoring SQLite..."
-    cp "$RESTORE_DIR"/*/whatsgate.db ./data/
+    docker compose exec -T postgres psql -U ${DATABASE_USERNAME:-whatsgate} ${DATABASE_NAME:-whatsgate} < "$RESTORE_DIR"/*/database.sql
 fi
 
 # 4. Restore auth sessions

@@ -44,55 +44,72 @@ whatsgate/
 │   ├── app.module.ts              # Root module
 │   │
 │   ├── common/                    # Shared code
-│   │   ├── decorators/
-│   │   ├── dto/
-│   │   ├── exceptions/
+│   │   ├── cache/
 │   │   ├── filters/
-│   │   ├── guards/
 │   │   ├── interceptors/
 │   │   ├── interfaces/
-│   │   ├── pipes/
+│   │   ├── security/
+│   │   ├── services/
+│   │   ├── storage/
+│   │   ├── transformers/
 │   │   └── utils/
 │   │
 │   ├── config/                    # Configuration
-│   │   ├── config.module.ts
 │   │   └── configuration.ts
 │   │
-│   ├── modules/                   # Feature modules
-│   │   ├── session/
-│   │   ├── message/
-│   │   ├── webhook/
-│   │   ├── contact/
-│   │   ├── group/
-│   │   ├── auth/
-│   │   └── health/
+│   ├── core/                      # Core infrastructure
+│   │   ├── hooks/                 # Hook system for plugin integration
+│   │   └── plugins/               # Plugin loader
 │   │
 │   ├── engine/                    # WhatsApp engine
 │   │   ├── engine.module.ts
-│   │   ├── engine.service.ts
+│   │   ├── engine.factory.ts
+│   │   ├── adapters/
 │   │   └── interfaces/
 │   │
-│   ├── queue/                     # Job queues
-│   │   ├── queue.module.ts
-│   │   └── processors/
+│   ├── modules/                   # Feature modules
+│   │   ├── audit/
+│   │   ├── auth/
+│   │   ├── catalog/
+│   │   ├── channel/
+│   │   ├── contact/
+│   │   ├── events/
+│   │   ├── group/
+│   │   ├── health/
+│   │   ├── infra/
+│   │   ├── label/
+│   │   ├── message/
+│   │   ├── plugins/
+│   │   ├── queue/
+│   │   ├── session/
+│   │   ├── settings/
+│   │   ├── stats/
+│   │   ├── status/
+│   │   └── webhook/
 │   │
-│   └── database/                  # Database
-│       ├── database.module.ts
-│       ├── entities/
+│   └── database/                  # Database config & migrations
+│       ├── data-source.ts
 │       └── migrations/
 │
-├── test/                          # Tests
-│   ├── unit/
-│   ├── integration/
-│   └── e2e/
+├── sdk/                           # Official SDKs (preview)
+│   ├── javascript/
+│   └── python/
 │
-├── dashboard/                     # Frontend dashboard
-│   ├── src/
-│   └── package.json
+├── spec/                          # Spec-Driven Development artifacts
+│   ├── templates/
+│   ├── features/
+│   ├── designs/
+│   ├── plans/
+│   └── acceptance/
+│
+├── test/                          # E2E tests
+│   └── app.e2e-spec.ts
+│
+├── tools/                         # Developer tooling
+│   └── sdd/
 │
 ├── docs/                          # Documentation
 ├── scripts/                       # Utility scripts
-├── docker/                        # Docker files
 │
 ├── .github/                       # GitHub config
 │   └── workflows/
@@ -100,10 +117,8 @@ whatsgate/
 ├── package.json
 ├── tsconfig.json
 ├── nest-cli.json
-├── .eslintrc.js
-├── .prettierrc
-├── docker-compose.yml
-└── README.md
+├── eslint.config.mjs
+└── .prettierrc
 ```
 
 ## 8.2 Coding Standards
@@ -114,13 +129,17 @@ whatsgate/
 // tsconfig.json
 {
   "compilerOptions": {
-    "module": "commonjs",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
     "declaration": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
-    "target": "ES2022",
+    "target": "ES2023",
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": "./",
@@ -130,47 +149,25 @@ whatsgate/
     "noImplicitAny": true,
     "strictBindCallApply": true,
     "forceConsistentCasingInFileNames": true,
-    "noFallthroughCasesInSwitch": true,
-    "paths": {
-      "@/*": ["src/*"],
-      "@common/*": ["src/common/*"],
-      "@modules/*": ["src/modules/*"],
-      "@config/*": ["src/config/*"]
-    }
+    "noFallthroughCasesInSwitch": true
   }
 }
 ```
 
 ### ESLint Configuration
 
+The project uses the **flat config** format (`eslint.config.mjs`):
+
 ```javascript
-// .eslintrc.js
-module.exports = {
-  parser: '@typescript-eslint/parser',
-  parserOptions: {
-    project: 'tsconfig.json',
-    sourceType: 'module',
+// eslint.config.mjs
+import eslint from '@eslint/eslintrc';
+
+export default [
+  {
+    files: ['**/*.ts'],
+    // TypeScript and Prettier rules via flat config
   },
-  plugins: ['@typescript-eslint/eslint-plugin'],
-  extends: [
-    'plugin:@typescript-eslint/recommended',
-    'plugin:prettier/recommended',
-  ],
-  root: true,
-  env: {
-    node: true,
-    jest: true,
-  },
-  ignorePatterns: ['.eslintrc.js'],
-  rules: {
-    '@typescript-eslint/interface-name-prefix': 'off',
-    '@typescript-eslint/explicit-function-return-type': 'warn',
-    '@typescript-eslint/explicit-module-boundary-types': 'warn',
-    '@typescript-eslint/no-explicit-any': 'warn',
-    '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-    'no-console': 'warn',
-  },
-};
+];
 ```
 
 ### Naming Conventions
@@ -827,20 +824,21 @@ NODE_ENV=development
 PORT=2785
 LOG_LEVEL=debug
 
-# Database: SQLite (zero config)
-DATABASE_TYPE=sqlite
-DATABASE_SQLITE_PATH=./data/whatsgate.db
+# Database: PostgreSQL (required)
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=whatsgate
+DATABASE_USERNAME=whatsgate
+DATABASE_PASSWORD=whatsgate
+DATABASE_SYNCHRONIZE=true
 
 # Storage: Local filesystem
 STORAGE_TYPE=local
-STORAGE_LOCAL_PATH=./media
+STORAGE_PATH=./data/media
 
-# Cache: In-memory (no Redis needed)
-CACHE_TYPE=memory
-
-# Security
-ENCRYPTION_KEY=dev-encryption-key-change-in-production
-API_KEY_MASTER=dev-master-key-change-in-production
+# Cache & Queue: disabled by default
+REDIS_ENABLED=false
+QUEUE_ENABLED=false
 
 # Session
 SESSION_DATA_PATH=./.wwebjs_auth
@@ -893,7 +891,7 @@ SWAGGER_ENABLED=true
 ```
 
 > [!TIP]
-> For development, use the **Minimal Profile** with SQLite. No need to set up PostgreSQL or Redis.
+> For development, run PostgreSQL locally via Docker (`docker compose up -d postgres`) and start the app with `npm run start:dev`. Redis and queue are disabled by default, so no Redis setup is needed.
 
 ## 8.9 Debugging Guide
 
