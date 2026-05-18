@@ -1,6 +1,6 @@
-# 02 - Requirements Specification
+# Requirements Specification
 
-## 2.1 Overview
+## 1. Overview
 
 This document defines the functional and non-functional requirements for WhatsGate.
 

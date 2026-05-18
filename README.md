@@ -6,15 +6,11 @@ An open-source, event-driven WhatsApp API gateway built for reliable, independen
 [![Dependabot Updates](https://github.com/liminal-loop/whatsgate/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/liminal-loop/whatsgate/actions/workflows/dependabot/dependabot-updates)
 [![Release](https://github.com/liminal-loop/whatsgate/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/liminal-loop/whatsgate/actions/workflows/release.yml)
 
----
-
-## Why WhatsGate?
+## 1. Why WhatsGate?
 
 **WhatsGate** provides developers with absolute control over their WhatsApp communication flow. Avoid expensive third-party APIs, vendor lock-in, and restrictive paywalls with a self-hosted, modular gateway tailored for modern development stacks.
 
----
-
-## Key Features
+## 2. Key Features
 
 | Feature | Description |
 | :--- | :--- |
@@ -24,25 +20,26 @@ An open-source, event-driven WhatsApp API gateway built for reliable, independen
 | **API Key Authentication** | Secure your service layers with customizable API keys. |
 | **Swagger Documentation** | Built-in interactive sandbox to test endpoints instantly. |
 
----
+## 3. Quick Start
 
-## Quick Start
+### 3.1 Clone & Install
 
-### 1. Clone & Install
 ```bash
 git clone [https://github.com/liminal-loop/whatsgate.git](https://github.com/liminal-loop/whatsgate.git)
 cd whatsgate
 npm ci
 ```
 
-### 2. Configure Environment
+### 3.2 Configure Environment
+
 ```bash
 cp .env.example .env
 ```
 
 **Note:** Open `.env` in your editor to match your environment settings. For initial setup/v1 initialization, ensure `DATABASE_SYNCHRONIZE=true`.
 
-### 3. Run the Development Server
+### 3.3 Run the Development Server
+
 ```bash
 npm run start:dev
 ```
@@ -51,8 +48,9 @@ Access:
 - API: http://localhost:2785/api
 - Swagger: http://localhost:2785/api/docs
 
+**NOTE** WhatsGate generates a cryptographically-random API key on first run and prints it to the application log. Retrieve it from the startup output or create additional keys via the API.
 
-## Production Deployment
+## 4. Production Deployment
 
 WhatsGate runs seamlessly as a standard Node.js application across bare-metal environments, VMs, or container hosts.
 
@@ -70,9 +68,10 @@ npm run build
 node dist/main
 ```
 
-## API Examples
+## 5. API Examples
 
-### 1. Create a Session
+### 5.1 Create a Session
+
 ```bash
 curl -X POST http://localhost:2785/api/sessions \
   -H "Content-Type: application/json" \
@@ -80,7 +79,8 @@ curl -X POST http://localhost:2785/api/sessions \
   -d '{"name": "my-bot"}'
 ```
 
-### 2. Start Session & Fetch QR Code
+### 5.2 Start Session & Fetch QR Code
+
 ```bash
 # Initialize the background session
 curl -X POST http://localhost:2785/api/sessions/{sessionId}/start \
@@ -91,7 +91,8 @@ curl http://localhost:2785/api/sessions/{sessionId}/qr \
   -H "X-API-Key: YOUR_API_KEY"
 ```
 
-### 3. Send a Text Message
+### 5.3 Send a Text Message
+
 ```bash
 curl -X POST http://localhost:2785/api/sessions/{sessionId}/messages/send-text \
   -H "Content-Type: application/json" \
@@ -102,7 +103,8 @@ curl -X POST http://localhost:2785/api/sessions/{sessionId}/messages/send-text \
   }'
 ```
 
-### 4. Register Webhook Handlers
+### 5.4 Register Webhook Handlers
+
 ```bash
 curl -X POST http://localhost:2785/api/sessions/{sessionId}/webhooks \
   -H "Content-Type: application/json" \
@@ -114,11 +116,11 @@ curl -X POST http://localhost:2785/api/sessions/{sessionId}/webhooks \
   }'
 ```
 
-## Documentation
+## 6. Documentation
 
 For deep dives into architectural patterns, event listeners, and advanced environment configurations, visit the internal documentation folder: `docs/`.
 
-## Contributing
+## 7. Contributing
 
 We value open-source contributions! To add a feature or report a bug:
 
@@ -128,7 +130,7 @@ We value open-source contributions! To add a feature or report a bug:
 4. Push upstream `git push origin feature/amazing-feature`
 5. Open a Pull Request against our `main` branch.
 
-## License
+## 8. License
 
 Distributed under the **MIT License**. Free for private, commercial, and educational use.
 
