@@ -1,5 +1,5 @@
 {
-  "name": "@liminal-loop/whatsgate",
+  "name": "whatsgate",
   "version": "0.0.1",
   "description": "WhatsApp Gateway for APIs, Webhooks, and Automation",
   "author": "Yudhi Armyndharis & WhatsGate Contributors",

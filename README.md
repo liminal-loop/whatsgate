@@ -122,7 +122,12 @@ For deep dives into architectural patterns, event listeners, and advanced enviro
 
 ## 6.1 npm Artifact (GitHub Packages)
 
-The project publishes an npm artifact to GitHub Packages on release tags (`v*`).
+The project publishes npm artifacts to GitHub Packages:
+
+- stable release artifact on release tags (`v*`)
+- development artifact from `develop` branch (`dev` dist-tag)
+
+Package scope is derived from the GitHub repository owner.
 
 1. Create a personal access token with package read permissions.
 2. Configure npm auth:
@@ -131,10 +136,16 @@ The project publishes an npm artifact to GitHub Packages on release tags (`v*`).
 echo "//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN" >> ~/.npmrc
 ```
 
-3. Install the package:
+3. Install the stable package:
 
 ```bash
-npm install @liminal-loop/whatsgate
+npm install @<repo-owner>/whatsgate
+```
+
+4. Install the latest dev package:
+
+```bash
+npm install @<repo-owner>/whatsgate@dev
 ```
 
 ## 7. Contributing
