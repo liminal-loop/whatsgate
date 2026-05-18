@@ -920,6 +920,6 @@ npm run migration:run -- --name CreateApiKeysTable
 
 <div align="center">
 
-[← 13 - Horizontal Scaling Guide](./13-horizontal-scaling.md) · [Documentation Index](./README.md) · [Next: 15 - Project Roadmap →](./15-project-roadmap.md)
+[← 13 - Horizontal Scaling Guide](./13-horizontal-scaling.md) · [Documentation Index](./README.md) · [Next: 16 - Risk Management →](./16-risk-management.md)
 
 </div>

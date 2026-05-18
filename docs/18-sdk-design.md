@@ -4,29 +4,15 @@
 
 WhatsGate provides official SDKs for multiple programming languages to simplify API integration. This document describes the SDK design and specifications.
 
-> **v1 Status**: TypeScript/JavaScript and Python SDKs ship as source previews inside the repository (`sdk/javascript/` and `sdk/python/`). They are not yet published to npm or PyPI. PHP and community SDKs are planned for future releases.
+> **Current Status**: TypeScript/JavaScript and Python SDKs are available as source previews inside the repository (`sdk/javascript/` and `sdk/python/`). They are not published to npm or PyPI.
 
-### Supported Languages
+### Supported SDKs
 
 ```mermaid
 flowchart TB
-    subgraph Tier1["Tier 1 - Official SDKs"]
+  subgraph Tier1["Current SDKs"]
         TS[TypeScript/JavaScript ✅ Preview]
         PY[Python ✅ Preview]
-        PHP[PHP 📋 Planned]
-    end
-
-    subgraph Tier2["Tier 2 - Community SDKs"]
-        GO[Go]
-        RUBY[Ruby]
-        CSHARP[C#/.NET]
-        JAVA[Java/Kotlin]
-    end
-
-    subgraph Tier3["Tier 3 - Integrations"]
-        N8N[n8n Node]
-        MAKE[Make/Integromat]
-        ZAP[Zapier]
     end
 ```
 

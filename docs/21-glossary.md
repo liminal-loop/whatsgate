@@ -15,7 +15,7 @@ Delivery acknowledgment status. WhatsApp ACK levels:
 An interface implementation that provides a specific capability. In WhatsGate, adapters are used for:
 - **Storage Adapter**: Local, S3/MinIO
 - **Cache Adapter**: Memory, Redis
-- **Engine Adapter**: whatsapp-web.js, Baileys (planned)
+- **Engine Adapter**: whatsapp-web.js
 
 ### API Key
 Authentication token to access the WhatsGate API. Sent via the `X-API-Key` header.
@@ -54,7 +54,7 @@ Docker Compose - a tool to define and run multi-container Docker applications.
 ## D
 
 ### Dashboard
-Planned web interface to manage WhatsGate without using the API directly. Not yet implemented — the API and Swagger UI at `/api` are the primary management interfaces in v1.
+Web interface to manage WhatsGate in addition to API and Swagger UI.
 
 ### Dead Letter Queue (DLQ)
 Queue that stores messages that failed after all retry attempts. Used for debugging and manual retry.

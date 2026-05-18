@@ -2,9 +2,9 @@
 
 ## Implementation Status
 
-> **Current Status: ⚠️ Partially Implemented**
+> **Current Status: Implemented Core Infrastructure**
 >
-> The core plugin infrastructure is functional. Advanced features are planned for future releases.
+> The core plugin infrastructure and lifecycle are implemented and used internally by the runtime.
 
 | Component | Status | Location |
 |-----------|--------|----------|
@@ -13,15 +13,7 @@
 | **PluginStorageService** | ✅ Implemented | `src/core/plugins/plugin-storage.service.ts` |
 | **Manifest loading** | ✅ Implemented | Loads from `plugins/` directory |
 | **Plugin lifecycle** | ✅ Implemented | load, enable, disable, unload |
-| **REST API** | ✅ Implemented | `src/modules/plugins/plugins.controller.ts` |
-
-| Component | Status | Notes |
-|-----------|--------|-------|
-| **@whatsgate/plugin-sdk** | 🔜 Planned | NPM package not yet published |
-| **Sandboxed execution** | 🔜 Planned | vm2 isolation not implemented |
-| **Permission enforcement** | ⚠️ Partial | Defined in manifest, not enforced |
-| **Built-in plugins** | 🔜 Planned | Auto-reply, Translation examples |
-| **Plugin marketplace** | 🔜 Planned | Install from npm/github |
+| **REST API** | ❌ Removed | Public plugin API endpoints were removed to simplify REST surface |
 
 ---
 

@@ -87,57 +87,21 @@ mindmap
       Support forum
 ```
 
-### Success Metrics
+### Current Development State
 
-| Metric | Target (6 months) | Target (1 year) |
-|--------|-------------------|-----------------|
-| GitHub Stars | 500+ | 2000+ |
-| Active Contributors | 10+ | 30+ |
-| Docker Pulls | 5,000+ | 20,000+ |
-| Production Users | 100+ | 500+ |
-| API Uptime | 99.5% | 99.9% |
+WhatsGate is currently in pre-release development (`0.0.1`) and documentation reflects implemented capabilities only.
 
 ## 1.5 Project Scope
 
 ### In Scope ✅
 
-```
-Phase 1 (MVP)
-├── REST API
-│   ├── Session management (create, delete, status)
-│   ├── QR code authentication
-│   ├── Send messages (text, image, video, audio, document)
-│   ├── Receive messages via webhook
-│   ├── Contact management
-│   └── Basic group operations
-├── Infrastructure
-│   ├── Docker support
-│   ├── PostgreSQL database
-│   ├── Swagger documentation
-│   └── Health check endpoints
-└── Documentation
-    ├── API documentation
-    ├── Setup guide
-    └── Basic examples
-
-Phase 2 (Production Ready)
-├── Multi-session support
-├── PostgreSQL hardening
-├── Web Dashboard
-├── Webhook management UI
-├── Message queue (Redis/Bull)
-├── Rate limiting
-└── Authentication (API Key)
-
-Phase 3 (Advanced)
-├── Group management (create, modify, participants)
-├── Channels/Newsletter support
-├── Label management
-├── Status/Stories
-├── Proxy per session
-├── Horizontal scaling
-└── Metrics & monitoring
-```
+- REST API for session lifecycle, QR/auth flow, messaging, webhooks, contacts, groups, labels, channels, status, auth, settings, stats, infra, and audit.
+- API key authentication with role-based authorization, session scope controls, and IP allowlisting.
+- WebSocket event gateway with API key validation.
+- PostgreSQL-backed persistence for main and data domains.
+- Optional queue/cache integrations controlled by environment flags.
+- OpenAPI/Swagger documentation for implemented endpoints.
+- Developer and operations documentation for setup, testing, deployment, and troubleshooting.
 
 ### Out of Scope ❌
 
@@ -245,7 +209,7 @@ flowchart TB
 
 | Layer | Technology | Rationale |
 |-------|------------|-----------|
-| Runtime | Node.js 26 | Current, active release |
+| Runtime | Node.js 26 | Current, active development baseline |
 | Language | TypeScript | Type safety, better developer experience |
 | Framework | NestJS | Enterprise-grade, modular |
 | WA Engine | whatsapp-web.js | Mature, active community |

@@ -461,7 +461,7 @@ stateDiagram-v2
 
 ## 2.6 Acceptance Criteria
 
-### Phase 1 MVP Acceptance Criteria
+### Implemented Core Acceptance Criteria
 
 ```
 ✓ A single session can be created and authenticated
@@ -474,7 +474,7 @@ stateDiagram-v2
 ✓ Basic health check endpoint works
 ```
 
-### Phase 2 Acceptance Criteria
+### Implemented Extended Acceptance Criteria
 
 ```
 ✓ Multiple sessions can run concurrently

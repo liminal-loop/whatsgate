@@ -16,7 +16,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.5-blue.svg" alt="Version"/>
+  <img src="https://img.shields.io/badge/version-0.0.1-blue.svg" alt="Version"/>
+  <img src="https://img.shields.io/badge/state-pre--release-orange.svg" alt="State"/>
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License"/>
   <img src="https://img.shields.io/badge/node-26-brightgreen.svg" alt="Node"/>
   <img src="https://img.shields.io/badge/NestJS-11.x-red.svg" alt="NestJS"/>
@@ -46,7 +47,6 @@
 | 12  | [Troubleshooting FAQ](./12-troubleshooting-faq.md)               | Common issues and fixes                           |
 | 13  | [Horizontal Scaling](./13-horizontal-scaling.md)                 | Multi-node deployment guidance                    |
 | 14  | [Migration Guide](./14-migration-guide.md)                       | Upgrade and data migration guidance               |
-| 15  | [Project Roadmap](./15-project-roadmap.md)                       | Near-term and long-term roadmap                   |
 | 16  | [Risk Management](./16-risk-management.md)                       | Risks and mitigations                             |
 | 17  | [Dashboard Design](./17-dashboard-design.md)                     | Dashboard UX overview                             |
 | 18  | [SDK Design](./18-sdk-design.md)                                 | SDK design and v1 preview availability            |
@@ -60,6 +60,10 @@
 - SDD guide: [../spec/README.md](../spec/README.md)
 - Templates: [../spec/templates/](../spec/templates/)
 - Use SDD artifacts for new feature work and link them in pull requests.
+
+## Documentation Scope
+
+These documents track the current implemented development state only. Planning-only roadmap content is intentionally excluded.
 
 ## Quick Start
 

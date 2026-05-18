@@ -344,24 +344,6 @@ sequenceDiagram
 
 > **Note:** Adapter hot-swap (changing adapter without restart) is **not supported** in v1.0. Changing adapter requires application restart.
 
-Future considerations for hot-swap:
-- Graceful connection draining
-- State migration between adapters
-- Zero-downtime switching
-
-```mermaid
-flowchart TD
-    A[Config Change Detected] --> B{Hot-swap Supported?}
-    B -->|v1.0: No| C[Log Warning]
-    C --> D[Require Restart]
-
-    B -->|Future: Yes| E[Drain Connections]
-    E --> F[Initialize New Adapter]
-    F --> G[Migrate State]
-    G --> H[Switch Traffic]
-    H --> I[Shutdown Old Adapter]
-```
-
 ## 3.3 Layered Architecture
 
 ### Layered Architecture Pattern
@@ -1228,7 +1210,7 @@ flowchart TB
 1. **Risk Mitigation** - Swap engines without changing application code
 2. **Testing** - Use MockEngine for unit tests
 3. **Flexibility** - Run different engines per environment
-4. **Future-proof** - Easy to add new engine implementations
+4. **Extensible** - Supports adding new engine implementations with minimal app-layer impact
 5. **A/B Testing** - Compare engine performance in production
 
 ---

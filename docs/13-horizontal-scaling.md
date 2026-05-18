@@ -491,7 +491,7 @@ Tested on 2 vCPU / 4GB RAM nodes:
 
 ## 13.7 Monitoring
 
-### Prometheus Metrics (Future)
+### Prometheus Metrics (Optional)
 
 ```yaml
 # prometheus/whatsgate-rules.yaml

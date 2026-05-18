@@ -654,7 +654,7 @@ jobs:
 | Severity | Response Time | Action |
 |----------|---------------|--------|
 | Critical | 24 hours | Immediate patch or disable |
-| High | 72 hours | Patch in next release |
+| High | 72 hours | Patch in next maintenance change |
 | Medium | 2 weeks | Plan for next sprint |
 | Low | 1 month | Backlog item |
 
@@ -813,7 +813,7 @@ Technical explanation of what went wrong.
 | Update runbook | @security | 2026-02-10 | Open |
 
 ## Lessons Learned
-Key takeaways for preventing future incidents.
+Key takeaways for preventing similar incidents.
 ```
 ---
 

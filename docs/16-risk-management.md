@@ -481,7 +481,6 @@ Hour 8-24:
 ### Knowledge Transfer
 - [ ] Codebase walkthrough
 - [ ] Known issues list
-- [ ] Roadmap handover
 - [ ] Community introduction
 ```
 
@@ -735,6 +734,6 @@ xychart-beta
 
 <div align="center">
 
-[← 15 - Project Roadmap](./15-project-roadmap.md) · [Documentation Index](./README.md) · [Next: 17 - Dashboard Design →](./17-dashboard-design.md)
+[← 14 - Migration Guide](./14-migration-guide.md) · [Documentation Index](./README.md) · [Next: 17 - Dashboard Design →](./17-dashboard-design.md)
 
 </div>

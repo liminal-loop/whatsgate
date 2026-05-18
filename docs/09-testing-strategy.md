@@ -12,12 +12,11 @@ For new features, test planning should trace back to SDD acceptance criteria doc
 
 > **Current Status: v1 Baseline Coverage**
 >
-> The v1 release ships a meaningful unit and e2e test baseline that gates CI. Coverage will expand in future releases.
+> Current codebase includes a meaningful unit and e2e baseline that gates CI.
 >
 > | Test Type | Target | v1 Status |
 > |-----------|--------|-----------|
 > | Unit Tests | > 80% coverage | Active — key modules covered |
-> | Integration Tests | > 60% coverage | Planned |
 > | E2E Tests | Critical paths | Health endpoints covered via `test/app.e2e-spec.ts`; optional Docker suite via `test/app.testcontainers.e2e-spec.ts` |
 > | Contract Tests | 100% REST operation coverage | Active — route, OpenAPI, security, and DTO contract checks via `test/rest-api-contract.e2e-spec.ts` |
 >
@@ -63,7 +62,6 @@ flowchart TB
 | Goal | Target | Current | Priority |
 |------|--------|---------|----------|
 | Code Coverage | > 80% | Auth + session + webhook modules covered | High |
-| Integration Test Coverage | > 60% | Planned | High |
 | E2E Critical Paths | 100% | Health module paths covered | High |
 | Performance Benchmarks | Pass all | Not started | Medium |
 | Security Scan | 0 Critical | ✅ Passing | High |
