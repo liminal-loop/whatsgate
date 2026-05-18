@@ -1,5 +1,40 @@
 # 08 - Development Guidelines
 
+## 8.0 Spec-Driven Development Workflow
+
+WhatsGate uses a lightweight Spec-Driven Development (SDD) workflow for new feature work.
+
+### Required Artifacts for New Features
+
+- Feature spec: `spec/features/SPEC-<domain>-<nnn>-<slug>.md`
+- Technical design: `spec/designs/TD-<domain>-<nnn>-<slug>.md`
+- Implementation plan: `spec/plans/PLAN-<domain>-<nnn>-<slug>.md`
+- Acceptance criteria: `spec/acceptance/AC-<domain>-<nnn>-<slug>.md`
+
+Start from templates in `spec/templates/`.
+
+### Process
+
+1. Write or update the feature spec.
+2. Produce technical design with explicit module and data impacts.
+3. Break work into atomic implementation tasks.
+4. Define acceptance criteria mapped to automated tests.
+5. Implement and validate using lint, test, and build gates.
+
+### v1 Constraints
+
+- Runtime: Node.js 26.
+- TypeScript: 5.9.x.
+- Database: TypeORM synchronize alignment by default (no migration scripts unless explicitly required).
+
+### Advisory Validation
+
+Run SDD validation locally:
+
+`npm run sdd:validate`
+
+CI also runs this as an advisory workflow on pull requests.
+
 ## 8.1 Project Structure
 
 ```

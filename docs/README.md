@@ -55,6 +55,12 @@
 | 21  | [Glossary](./21-glossary.md)                                     | Terms and definitions                             |
 | 22  | [n8n Integration](./22-n8n-integration.md)                       | n8n community nodes for WhatsGate                 |
 
+## Spec-Driven Development
+
+- SDD guide: [../spec/README.md](../spec/README.md)
+- Templates: [../spec/templates/](../spec/templates/)
+- Use SDD artifacts for new feature work and link them in pull requests.
+
 ## Quick Start
 
 ### Option A: Minimal Setup (PostgreSQL, no Docker services)

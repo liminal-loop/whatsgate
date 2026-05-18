@@ -350,6 +350,7 @@ flowchart TB
 | NFR-MT-003 | Logging | Structured logging | High |
 | NFR-MT-004 | Modular architecture | Loosely coupled | High |
 | NFR-MT-005 | Configuration | Environment-based | High |
+| NFR-MT-006 | Spec-driven artifacts | New feature changes should include linked spec, design, plan, and acceptance criteria documents | High |
 
 ### 2.3.6 Usability
 

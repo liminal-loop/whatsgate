@@ -1,0 +1,27 @@
+name: SDD Advisory
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  sdd-advisory:
+    name: SDD Advisory Checks
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run SDD advisory validator
+        run: npm run sdd:validate

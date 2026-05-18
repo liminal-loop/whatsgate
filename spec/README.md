@@ -1,0 +1,53 @@
+# Spec-Driven Development (SDD)
+
+This folder defines the default process for planning and building new features in WhatsGate.
+
+## Why SDD
+
+- Clarifies scope before coding.
+- Reduces regressions by mapping requirements to tests.
+- Makes reviews faster with explicit design and acceptance criteria.
+
+## Workflow
+
+1. Create feature spec from `spec/templates/feature-spec.md`.
+2. Create technical design from `spec/templates/technical-design.md`.
+3. Create implementation plan from `spec/templates/implementation-plan.md`.
+4. Create acceptance criteria from `spec/templates/acceptance-criteria.md`.
+5. Implement in small PRs linked to these documents.
+
+## Naming
+
+- Specs: `spec/features/SPEC-<domain>-<nnn>-<slug>.md`
+- Designs: `spec/designs/TD-<domain>-<nnn>-<slug>.md`
+- Plans: `spec/plans/PLAN-<domain>-<nnn>-<slug>.md`
+- Acceptance: `spec/acceptance/AC-<domain>-<nnn>-<slug>.md`
+
+## Repository Constraints (v1)
+
+- Runtime baseline: Node.js 26.
+- TypeScript baseline: 5.9.x.
+- Database baseline: TypeORM synchronize alignment (no migration scripts by default).
+- Validation baseline for backend changes: lint, test, build.
+
+## Validation
+
+Run the advisory validator locally:
+
+`npm run sdd:validate`
+
+The validator is warning-oriented and does not block CI by default.
+
+## Reference Example Pack
+
+- Feature Spec: `spec/features/SPEC-webhook-001-dead-letter-retry-observability.md`
+- Technical Design: `spec/designs/TD-webhook-001-dead-letter-retry-observability.md`
+- Implementation Plan: `spec/plans/PLAN-webhook-001-dead-letter-retry-observability.md`
+- Acceptance Criteria: `spec/acceptance/AC-webhook-001-dead-letter-retry-observability.md`
+
+## Reference Example Pack (Security)
+
+- Feature Spec: `spec/features/SPEC-auth-001-session-scope-audit-hardening.md`
+- Technical Design: `spec/designs/TD-auth-001-session-scope-audit-hardening.md`
+- Implementation Plan: `spec/plans/PLAN-auth-001-session-scope-audit-hardening.md`
+- Acceptance Criteria: `spec/acceptance/AC-auth-001-session-scope-audit-hardening.md`

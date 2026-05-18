@@ -1,5 +1,13 @@
 # 09 - Testing Strategy
 
+## Spec Traceability
+
+For new features, test planning should trace back to SDD acceptance criteria documents in `spec/acceptance/`.
+
+- Each major feature PR should reference one acceptance criteria file.
+- Unit, integration, and e2e tests should map to acceptance scenario IDs.
+- Any unmet acceptance scenario must be documented with reason and follow-up plan.
+
 ## Implementation Status
 
 > **Current Status: v1 Baseline Coverage**
