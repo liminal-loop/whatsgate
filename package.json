@@ -32,7 +32,7 @@
     "test:contract:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite contract --config ./test/jest.contract.config.cjs",
     "test:integration:db:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite integration-db --config ./test/jest.integration-db.config.cjs --coverage",
     "test:integration:redis:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite integration-redis --config ./test/jest.integration-redis.config.cjs --coverage",
-    "test:e2e:critical:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite e2e-critical --config ./test/jest.e2e-critical.config.cjs",
+    "test:e2e:critical:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite e2e-critical --config ./test/jest.e2e-critical.config.cjs --runInBand",
     "report:tests:aggregate": "node ./tools/testing/merge-ctrf.mjs ./artifacts/ci ./artifacts/reports",
     "sdd:validate": "node tools/sdd/validate-sdd.mjs"
   },
