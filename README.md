@@ -120,6 +120,23 @@ curl -X POST http://localhost:2785/api/sessions/{sessionId}/webhooks \
 
 For deep dives into architectural patterns, event listeners, and advanced environment configurations, visit the internal documentation folder: `docs/`.
 
+## 6.1 npm Artifact (GitHub Packages)
+
+The project publishes an npm artifact to GitHub Packages on release tags (`v*`).
+
+1. Create a personal access token with package read permissions.
+2. Configure npm auth:
+
+```bash
+echo "//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN" >> ~/.npmrc
+```
+
+3. Install the package:
+
+```bash
+npm install @liminal-loop/whatsgate
+```
+
 ## 7. Contributing
 
 We value open-source contributions! To add a feature or report a bug:

@@ -1,10 +1,23 @@
 {
-  "name": "whatsgate",
+  "name": "@liminal-loop/whatsgate",
   "version": "0.0.1",
   "description": "WhatsApp Gateway for APIs, Webhooks, and Automation",
   "author": "Yudhi Armyndharis & WhatsGate Contributors",
-  "private": true,
+  "private": false,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/liminal-loop/whatsgate.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "dist/main.js",
   "engines": {
     "node": "^26.0.0",
     "npm": "^11.0.0"
