@@ -10,11 +10,8 @@ Development: http://localhost:2785/api
 
 ### Authentication
 ```http
-# API Key in Header
+# API Key in Header (required for protected endpoints)
 X-API-Key: your-api-key-here
-
-# Or in Query Parameter (not recommended)
-GET /api/sessions?apiKey=your-api-key-here
 ```
 
 ### Common Headers
