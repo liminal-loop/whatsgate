@@ -5,6 +5,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { Response } from 'supertest';
 import { App } from 'supertest/types';
+import { createHmac } from 'crypto';
 import { createServer, IncomingMessage, Server, ServerResponse } from 'http';
 import { AddressInfo } from 'net';
 import { existsSync, readFileSync } from 'fs';
@@ -285,19 +286,52 @@ describe('Critical REST flows (e2e, db+redis testcontainers)', () => {
     await request(app.getHttpServer()).get(`/api/sessions/${sessionA.id}`).set('X-API-Key', scopedApiKey).expect(200);
 
     await request(app.getHttpServer()).get(`/api/sessions/${sessionB.id}`).set('X-API-Key', scopedApiKey).expect(401);
+
+    await request(app.getHttpServer()).get('/api/audit').set('X-API-Key', scopedApiKey).expect(401);
+
+    await request(app.getHttpServer())
+      .get(`/api/audit?sessionId=${sessionB.id}`)
+      .set('X-API-Key', scopedApiKey)
+      .expect(401);
+
+    await request(app.getHttpServer())
+      .get(`/api/audit?sessionId=${sessionA.id}`)
+      .set('X-API-Key', scopedApiKey)
+      .expect(200);
   });
 
   it('covers webhook create/list/update/test-delivery/delete with mock receiver', async () => {
     mockWebhookDeliveries = [];
     mockWebhookServer = createServer((req: IncomingMessage, res: ServerResponse) => {
       const chunks: Uint8Array[] = [];
+      let totalSize = 0;
 
       req.on('data', (chunk: Uint8Array) => {
+        totalSize += chunk.length;
+        if (totalSize > 1024 * 1024) {
+          req.destroy(new Error('Webhook payload exceeded 1MB test limit'));
+          return;
+        }
+
         chunks.push(chunk);
       });
 
+      req.on('error', () => {
+        res.statusCode = 500;
+        res.end();
+      });
+
       req.on('end', () => {
-        const parsedBody = JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>;
+        let parsedBody: Record<string, unknown>;
+        try {
+          parsedBody = JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>;
+        } catch {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: 'invalid json' }));
+          return;
+        }
+
         const normalizedHeaders: Record<string, string> = {};
         Object.entries(req.headers).forEach(([key, value]) => {
           if (typeof value === 'string') {
@@ -329,6 +363,7 @@ describe('Critical REST flows (e2e, db+redis testcontainers)', () => {
       .send({
         url: mockWebhookUrl,
         events: ['message.received'],
+        secret: 'critical-webhook-secret',
       })
       .expect(201);
 
@@ -373,8 +408,13 @@ describe('Critical REST flows (e2e, db+redis testcontainers)', () => {
     );
 
     expect(mockWebhookDeliveries.length).toBe(1);
-    expect(mockWebhookDeliveries[0].headers['x-whatsgate-event']).toBe('test');
-    expect(mockWebhookDeliveries[0].body).toEqual(
+    const [firstDelivery] = mockWebhookDeliveries;
+    expect(firstDelivery.headers['x-whatsgate-event']).toBe('test');
+    const expectedSignature = `sha256=${createHmac('sha256', 'critical-webhook-secret')
+      .update(JSON.stringify(firstDelivery.body))
+      .digest('hex')}`;
+    expect(firstDelivery.headers['x-whatsgate-signature']).toBe(expectedSignature);
+    expect(firstDelivery.body).toEqual(
       expect.objectContaining({
         event: 'test',
         sessionId: sessionA.id,
@@ -487,6 +527,6 @@ describe('Critical REST flows (e2e, db+redis testcontainers)', () => {
           rateLimit: 123,
         },
       })
-      .expect(401);
+      .expect(403);
   });
 });

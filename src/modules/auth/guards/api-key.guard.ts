@@ -1,4 +1,4 @@
-import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext, ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { AuthService } from '../auth.service';
@@ -27,8 +27,11 @@ export class ApiKeyGuard implements CanActivate {
       throw new UnauthorizedException('API key is required');
     }
 
-    // Get session ID from route params if present
-    const sessionId = (request.params['sessionId'] || request.params['id']) as string | undefined;
+    // Support session-scoped API keys for both path-param and query-param session IDs.
+    const sessionIdFromQuery = request.query?.['sessionId'];
+    const sessionId =
+      ((request.params?.['sessionId'] || request.params?.['id']) as string | undefined) ||
+      (typeof sessionIdFromQuery === 'string' ? sessionIdFromQuery : undefined);
     const clientIp = this.getClientIp(request);
 
     // Validate API key
@@ -41,7 +44,7 @@ export class ApiKeyGuard implements CanActivate {
     ]);
 
     if (requiredRole && !this.authService.hasPermission(apiKey, requiredRole)) {
-      throw new UnauthorizedException(`Insufficient permissions. Required: ${requiredRole}`);
+      throw new ForbiddenException(`Insufficient permissions. Required: ${requiredRole}`);
     }
 
     // Attach API key to request for use in controllers
