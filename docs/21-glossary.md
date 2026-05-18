@@ -13,10 +13,9 @@ Delivery acknowledgment status. WhatsApp ACK levels:
 
 ### Adapter
 An interface implementation that provides a specific capability. In WhatsGate, adapters are used for:
-- **Database Adapter**: SQLite, PostgreSQL
-- **Storage Adapter**: Local, S3
+- **Storage Adapter**: Local, S3/MinIO
 - **Cache Adapter**: Memory, Redis
-- **Engine Adapter**: whatsapp-web.js, Baileys (future)
+- **Engine Adapter**: whatsapp-web.js, Baileys (planned)
 
 ### API Key
 Authentication token to access the WhatsGate API. Sent via the `X-API-Key` header.
@@ -55,7 +54,7 @@ Docker Compose - a tool to define and run multi-container Docker applications.
 ## D
 
 ### Dashboard
-Web interface to manage WhatsGate without using the API directly. Built with React + shadcn/ui.
+Planned web interface to manage WhatsGate without using the API directly. Not yet implemented — the API and Swagger UI at `/api` are the primary management interfaces in v1.
 
 ### Dead Letter Queue (DLQ)
 Queue that stores messages that failed after all retry attempts. Used for debugging and manual retry.
@@ -201,9 +200,6 @@ AWS object storage service. WhatsGate supports S3-compatible storage for media f
 ### Session
 An instance of a WhatsApp Web connection. One phone number = one session.
 
-### SQLite
-Embedded database used as the default for minimal deployments.
-
 ### shadcn/ui
 Component library for React used in the dashboard. Built on top of Radix UI.
 
@@ -241,7 +237,7 @@ Persistent storage for Docker containers. WhatsGate data is stored in volumes.
 WhatsApp HTTP API - a similar project that inspired WhatsGate. WhatsGate is built as an open-source alternative.
 
 ### WAL (Write-Ahead Logging)
-SQLite journaling mode that improves concurrency. Recommended for production.
+PostgreSQL feature (also available in SQLite) for improved write concurrency. PostgreSQL uses WAL by default.
 
 ### Webhook
 HTTP callback to send events to external systems when messages or other events occur.

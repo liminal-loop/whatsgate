@@ -34,7 +34,7 @@ flowchart TB
 # Dockerfile (multi-stage build)
 
 # Build stage
-FROM node:20-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -42,7 +42,7 @@ COPY . .
 RUN npm run build
 
 # Runtime stage
-FROM node:20-slim
+FROM node:26-slim
 
 # Install Chrome dependencies
 RUN apt-get update && apt-get install -y \
@@ -91,7 +91,6 @@ CMD ["node", "dist/main.js"]
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
 
 services:
   app:
@@ -103,13 +102,17 @@ services:
       - "2785:2785"
     environment:
       - NODE_ENV=development
-      - DATABASE_URL=postgresql://whatsgate:whatsgate@postgres:5432/whatsgate
-      - REDIS_URL=redis://redis:6379
-      - API_KEY_MASTER=dev-master-key
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=whatsgate
+      - DATABASE_USERNAME=whatsgate
+      - DATABASE_PASSWORD=whatsgate
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
     volumes:
       - ./:/app
       - /app/node_modules
-      - session-data:/app/.wwebjs_auth
+      - session-data:/app/data/sessions
     depends_on:
       - postgres
       - redis
@@ -133,16 +136,6 @@ services:
     ports:
       - "6379:6379"
 
-  dashboard:
-    build:
-      context: ./dashboard
-    ports:
-      - "2886:2886"
-    environment:
-      - VITE_API_URL=http://localhost:2785
-    depends_on:
-      - app
-
 volumes:
   postgres-data:
   redis-data:
@@ -153,7 +146,6 @@ volumes:
 
 ```yaml
 # docker-compose.prod.yml
-version: '3.8'
 
 services:
   app:
@@ -169,11 +161,17 @@ services:
           memory: 1G
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=${DATABASE_URL}
-      - REDIS_URL=${REDIS_URL}
-      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT}
+      - DATABASE_NAME=${DATABASE_NAME}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_ENABLED=${REDIS_ENABLED}
+      - QUEUE_ENABLED=${QUEUE_ENABLED}
     volumes:
-      - session-data:/app/.wwebjs_auth
+      - session-data:/app/data/sessions
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:2785/health"]
       interval: 30s
@@ -407,17 +405,16 @@ LOG_LEVEL=info
 LOG_FORMAT=json
 
 # ===========================================
-# DATABASE (choose one)
+# DATABASE (PostgreSQL required)
 # ===========================================
-# Option 1: SQLite (for minimal deployments)
-DATABASE_TYPE=sqlite
-DATABASE_SQLITE_PATH=./data/whatsgate.db
-
-# Option 2: PostgreSQL (for production)
-# DATABASE_TYPE=postgres
-# DATABASE_URL=postgresql://user:pass@localhost:5432/whatsgate
-# DATABASE_POOL_MAX=20
-# DATABASE_SSL=false
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=whatsgate
+DATABASE_USERNAME=whatsgate
+DATABASE_PASSWORD=
+DATABASE_SYNCHRONIZE=false
+DATABASE_POOL_SIZE=10
+DATABASE_SSL=false
 
 # ===========================================
 # MEDIA STORAGE (choose one)

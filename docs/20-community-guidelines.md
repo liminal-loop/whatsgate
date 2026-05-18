@@ -222,7 +222,7 @@ Clear and concise description of the bug
 - Node.js Version:
 - OS:
 - Docker Version (if applicable):
-- Database: SQLite / PostgreSQL
+- Database: PostgreSQL
 
 ## Steps to Reproduce
 1. Go to '...'

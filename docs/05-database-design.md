@@ -12,35 +12,25 @@ WhatsGate uses a database to store:
 
 ### Database Support
 
-WhatsGate supports two database backends that can be selected at deployment time:
+WhatsGate uses **PostgreSQL** as its sole database backend. PostgreSQL is required for all environments including development.
 
-| Database       | Use Case                                    | Sessions | Horizontal Scaling |
-| -------------- | ------------------------------------------- | -------- | ------------------ |
-| **SQLite**     | Development, personal bot, low-resource VPS | 1-5      | ❌                 |
-| **PostgreSQL** | Production, multi-session, high volume      | 5+       | ✅                 |
+| Database       | Use Case                               | Sessions | Horizontal Scaling |
+| -------------- | -------------------------------------- | -------- | ------------------ |
+| **PostgreSQL** | All environments (dev and production)  | ∞        | ✅                 |
 
-> [!NOTE]
-> **SQLite as a Production Option**
->
-> SQLite can be used in production with limitations:
->
-> - Maximum ~5 concurrent sessions (due to single-writer limitation)
-> - No table partitioning support (requires auto-cleanup for messages)
-> - No horizontal scaling support
-> - Ideal for: personal bots, small businesses with 1-3 WhatsApp numbers
->
-> For configuration, see [03 - System Architecture: Pluggable Adapters](./03-system-architecture.md#312-pluggable-adapters)
+> [!IMPORTANT]
+> **PostgreSQL is required.** SQLite is not supported. Make sure a PostgreSQL instance is available before starting WhatsGate. The defaults expect PostgreSQL at `localhost:5432` with database `whatsgate`, username `whatsgate`.
 
-### Dual-Database Architecture
+### Dual-Connection Architecture
 
-WhatsGate v0.2+ implements a **dual-database architecture** that separates boot configuration from user data:
+WhatsGate uses **two TypeORM DataSource connections** to the same PostgreSQL instance, logically separating concerns:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                        WhatsGate Application                        │
 ├─────────────────────────────┬───────────────────────────────────┤
-│      Main DB (SQLite)       │        Data DB (Pluggable)        │
-│     Always ./data/main.db   │   SQLite or PostgreSQL (config)   │
+│     "main" Connection       │       "data" Connection           │
+│     PostgreSQL (shared)     │     PostgreSQL (shared)           │
 ├─────────────────────────────┼───────────────────────────────────┤
 │ • api_keys                  │ • sessions                        │
 │ • audit_logs                │ • webhooks                        │
@@ -50,66 +40,16 @@ WhatsGate v0.2+ implements a **dual-database architecture** that separates boot 
 └─────────────────────────────┴───────────────────────────────────┘
 ```
 
-| Component   | Database             | Location             | Purpose                                    |
-| ----------- | -------------------- | -------------------- | ------------------------------------------ |
-| **Main DB** | SQLite (always)      | `./data/main.sqlite` | Boot-critical config, API keys, audit logs |
-| **Data DB** | SQLite or PostgreSQL | Configurable         | User data, sessions, messages, webhooks    |
+| Connection    | TypeORM Name | Tables                        | Purpose                      |
+| ------------- | ------------ | ----------------------------- | ---------------------------- |
+| **main**      | `"main"`     | `api_keys`, `audit_logs`      | Auth and audit persistence   |
+| **data**      | `"data"`     | sessions, webhooks, messages  | User and session data        |
 
-> [!IMPORTANT]
-> **Why Dual-Database?**
->
-> The Main DB is always SQLite to ensure the application can bootstrap without external dependencies:
->
-> - API keys needed for authentication before any external DB connection
-> - Audit logs must persist even if Data DB fails
-> - Enables switching Data DB type without losing authentication
+Both connections point to the same PostgreSQL server and database by default. They share the same connection credentials from environment variables.
 
-#### Pre-Bootstrap PostgreSQL Orchestration
+#### Date Handling
 
-When using PostgreSQL Built-in mode, WhatsGate automatically:
-
-1. Starts PostgreSQL container **before** NestJS bootstrap
-2. Waits for health check (max 60 seconds)
-3. Proceeds with application initialization
-
-```typescript
-// main.ts - Pre-bootstrap flow
-if (process.env.POSTGRES_BUILTIN === 'true') {
-  await preBootstrapPostgres(); // Start & wait for healthy
-}
-const app = await NestFactory.create(AppModule); // Then bootstrap
-```
-
-#### Data Migration API
-
-WhatsGate provides endpoints for migrating data between database types:
-
-| Endpoint                 | Method | Description                          |
-| ------------------------ | ------ | ------------------------------------ |
-| `/api/infra/export-data` | GET    | Export all Data DB tables as JSON    |
-| `/api/infra/import-data` | POST   | Import JSON data (replaces existing) |
-
-**Migration Workflow:**
-
-```bash
-# 1. Export from current database
-curl -s 'http://localhost:2785/api/infra/export-data' \
-  -H 'X-API-Key: YOUR_KEY' > backup.json
-
-# 2. Change database configuration (SQLite → PostgreSQL or vice versa)
-
-# 3. Restart application with new config
-
-# 4. Import to new database
-curl -X POST 'http://localhost:2785/api/infra/import-data' \
-  -H 'X-API-Key: YOUR_KEY' \
-  -H 'Content-Type: application/json' \
-  -d @backup.json
-```
-
-#### Cross-Database Date Portability
-
-To ensure date/time values work across both SQLite and PostgreSQL, WhatsGate uses a `DateTransformer` that stores dates as ISO 8601 text strings:
+WhatsGate uses a `DateTransformer` in entities to store date values consistently as ISO 8601 strings:
 
 ```typescript
 // src/common/transformers/date.transformer.ts
@@ -118,13 +58,10 @@ export const DateTransformer: ValueTransformer = {
   to: (value: Date | null) => value ? value.toISOString() : null,
 };
 
-// Usage in entities (Data DB only)
+// Usage in entities
 @Column({ type: 'text', nullable: true, transformer: DateTransformer })
 connectedAt: Date | null;
 ```
-
-> [!NOTE]
-> Main DB entities (api_keys, audit_logs) use native SQLite `datetime` type since they always remain in SQLite.
 
 ## 5.2 Entity Relationship Diagram
 
@@ -442,7 +379,7 @@ $$ LANGUAGE plpgsql;
 -- SELECT cron.schedule('create-messages-partition', '0 0 25 * *', 'SELECT create_messages_partition()');
 ```
 
-**Non-Partitioned Version (for SQLite or simpler installations):**
+**Non-Partitioned Version (for simpler installations):**
 
 ```sql
 CREATE TABLE messages (

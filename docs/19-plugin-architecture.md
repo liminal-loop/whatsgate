@@ -13,7 +13,6 @@
 | **PluginStorageService** | ✅ Implemented | `src/core/plugins/plugin-storage.service.ts` |
 | **Manifest loading** | ✅ Implemented | Loads from `plugins/` directory |
 | **Plugin lifecycle** | ✅ Implemented | load, enable, disable, unload |
-| **Dashboard UI** | ✅ Implemented | `dashboard/src/pages/Plugins.tsx` |
 | **REST API** | ✅ Implemented | `src/modules/plugins/plugins.controller.ts` |
 
 | Component | Status | Notes |

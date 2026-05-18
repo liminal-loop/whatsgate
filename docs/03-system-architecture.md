@@ -1583,29 +1583,21 @@ export const getDatabaseConfig = (config: ConfigService): TypeOrmModuleOptions =
 #### Migration Strategy
 
 ```typescript
-// database/migrations/utils/database-aware-migration.ts
+// database/migrations/utils/migration-base.ts
 
 /**
- * Helper for writing migrations compatible with SQLite and PostgreSQL
+ * Base class for TypeORM migrations against PostgreSQL.
  */
-export abstract class DatabaseAwareMigration {
+export abstract class MigrationBase {
   protected isPostgres(queryRunner: QueryRunner): boolean {
     return queryRunner.connection.options.type === 'postgres';
   }
 
-  protected isSqlite(queryRunner: QueryRunner): boolean {
-    return queryRunner.connection.options.type === 'sqlite';
-  }
-
   /**
-   * Generate UUID default based on database type
+   * UUID default for PostgreSQL
    */
-  protected getUuidDefault(queryRunner: QueryRunner): string {
-    if (this.isPostgres(queryRunner)) {
-      return 'gen_random_uuid()';
-    }
-    // SQLite: UUID must be generated at the application level
-    return '';
+  protected getUuidDefault(): string {
+    return 'gen_random_uuid()';
   }
 
   /**
@@ -1654,22 +1646,22 @@ export const getCacheConfig = async (
 
 ### 3.13.4 Deployment Profiles
 
-WhatsGate provides several deployment profiles for different needs:
+WhatsGate provides several deployment profiles for different needs. All profiles require PostgreSQL.
 
 ```mermaid
 flowchart LR
-    subgraph Minimal["🪶 Minimal Profile"]
-        M1[SQLite]
-        M2[Local Storage]
-        M3[In-Memory Cache]
-        M4[Single Session]
-    end
-
     subgraph Standard["⚡ Standard Profile"]
         S1[PostgreSQL]
         S2[Local Storage]
-        S3[Redis]
+        S3[No Redis]
         S4[Multi Session]
+    end
+
+    subgraph Full["⚡ Full Profile"]
+        F1[PostgreSQL]
+        F2[Local Storage]
+        F3[Redis + BullMQ]
+        F4[Multi Session]
     end
 
     subgraph Enterprise["🏢 Enterprise Profile"]
@@ -1680,81 +1672,84 @@ flowchart LR
     end
 ```
 
-| Profile | Database | Storage | Cache | Sessions | RAM | Use Case |
-|---------|----------|---------|-------|----------|-----|----------|
-| **Minimal** | SQLite | Local | In-Memory | 1-3 | 512MB | Personal bot, testing |
-| **Standard** | PostgreSQL | Local | Redis | 5-10 | 2GB | Small business |
-| **Enterprise** | PostgreSQL | S3/MinIO | Redis | 10+ | 4GB+ | Agency, high volume |
+| Profile | Database | Storage | Cache/Queue | Sessions | RAM | Use Case |
+|---------|----------|---------|-------------|----------|-----|----------|
+| **Standard** | PostgreSQL | Local | None | 1-10 | 1GB | Personal bot, small business |
+| **Full** | PostgreSQL | Local | Redis + BullMQ | 10+ | 2GB | Medium business |
+| **Enterprise** | PostgreSQL | S3/MinIO | Redis Cluster | 10+ | 4GB+ | Agency, high volume |
 
 ### Configuration Examples
-
-#### Minimal Profile (.env)
-
-```bash
-# Database
-DATABASE_TYPE=sqlite
-DATABASE_SQLITE_PATH=./data/whatsgate.db
-
-# Storage
-STORAGE_TYPE=local
-STORAGE_LOCAL_PATH=./media
-
-# Cache (in-memory, no config needed)
-CACHE_TYPE=memory
-
-# Session
-MAX_SESSIONS=3
-
-# No Redis needed
-# REDIS_URL=
-```
 
 #### Standard Profile (.env)
 
 ```bash
-# Database
-DATABASE_TYPE=postgres
-DATABASE_URL=postgresql://whatsgate:password@localhost:5432/whatsgate
+# Database (required)
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=whatsgate
+DATABASE_USERNAME=whatsgate
+DATABASE_PASSWORD=your-password
+DATABASE_SYNCHRONIZE=false
 
 # Storage
 STORAGE_TYPE=local
-STORAGE_LOCAL_PATH=./media
+STORAGE_PATH=./data/media
 
-# Cache
-CACHE_TYPE=redis
-REDIS_URL=redis://localhost:6379
+# Cache & Queue: disabled (no Redis needed)
+REDIS_ENABLED=false
+QUEUE_ENABLED=false
+```
 
-# Session
-MAX_SESSIONS=10
+#### Full Profile (.env)
+
+```bash
+# Database
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=whatsgate
+DATABASE_USERNAME=whatsgate
+DATABASE_PASSWORD=your-password
+DATABASE_SYNCHRONIZE=false
+DATABASE_POOL_SIZE=10
+
+# Storage
+STORAGE_TYPE=local
+STORAGE_PATH=./data/media
+
+# Cache & Queue
+REDIS_ENABLED=true
+REDIS_HOST=localhost
+REDIS_PORT=6379
+QUEUE_ENABLED=true
 ```
 
 #### Enterprise Profile (.env)
 
 ```bash
 # Database
-DATABASE_TYPE=postgres
-DATABASE_URL=postgresql://whatsgate:password@db-cluster:5432/whatsgate
-DATABASE_POOL_MAX=50
+DATABASE_HOST=db-cluster
+DATABASE_PORT=5432
+DATABASE_NAME=whatsgate
+DATABASE_USERNAME=whatsgate
+DATABASE_PASSWORD=your-password
+DATABASE_SYNCHRONIZE=false
+DATABASE_POOL_SIZE=50
+DATABASE_SSL=true
 
 # Storage
 STORAGE_TYPE=s3
-STORAGE_S3_BUCKET=whatsgate-media
-STORAGE_S3_REGION=ap-southeast-1
-STORAGE_S3_ACCESS_KEY_ID=xxx
-STORAGE_S3_SECRET_ACCESS_KEY=xxx
+S3_BUCKET=whatsgate-media
+S3_REGION=ap-southeast-1
+S3_ACCESS_KEY=xxx
+S3_SECRET_KEY=xxx
 # For MinIO:
-# STORAGE_S3_ENDPOINT=http://minio:9000
-# STORAGE_S3_FORCE_PATH_STYLE=true
+# S3_ENDPOINT=http://minio:9000
 
-# Cache
-CACHE_TYPE=redis
-REDIS_URL=redis://redis-cluster:6379
-
-# Session
-MAX_SESSIONS=50
-
-# Scaling
-ENABLE_CLUSTER_MODE=true
+# Cache & Queue
+REDIS_ENABLED=true
+REDIS_HOST=redis-cluster
+REDIS_PORT=6379
+QUEUE_ENABLED=true
 ```
 
 ### Auto-Detection & Recommendations
@@ -1773,9 +1768,9 @@ export function detectRecommendedProfile(resources: SystemResources): string {
   const logger = new Logger('ProfileDetector');
 
   if (resources.totalMemoryMB < 1024) {
-    logger.warn('Low memory detected. Using minimal profile.');
-    logger.warn('Recommendation: SQLite + Local Storage + In-Memory Cache');
-    return 'minimal';
+    logger.warn('Low memory detected. PostgreSQL is still required.');
+    logger.warn('Recommendation: PostgreSQL + Local Storage, no Redis');
+    return 'standard';
   }
 
   if (resources.totalMemoryMB < 4096) {
