@@ -19,6 +19,7 @@ For new features, test planning should trace back to SDD acceptance criteria doc
 > | Unit Tests | > 80% coverage | Active — key modules covered |
 > | Integration Tests | > 60% coverage | Planned |
 > | E2E Tests | Critical paths | Health endpoints covered via `test/app.e2e-spec.ts`; optional Docker suite via `test/app.testcontainers.e2e-spec.ts` |
+> | Contract Tests | 100% REST operation coverage | Active — route, OpenAPI, security, and DTO contract checks via `test/rest-api-contract.e2e-spec.ts` |
 >
 > **v1 test files:**
 > - `src/common/services/logger.service.spec.ts` — Logger functionality
@@ -31,8 +32,9 @@ For new features, test planning should trace back to SDD acceptance criteria doc
 > - `src/modules/queue/processors/webhook.processor.spec.ts` — Delivery, partial failure, final failure
 > - `test/app.e2e-spec.ts` — Health module e2e (`/api/health`, `/api/health/live`, `/api/health/ready`)
 > - `test/app.testcontainers.e2e-spec.ts` — Optional Docker-backed e2e suite (gated by `RUN_TESTCONTAINERS_E2E=true`)
+> - `test/rest-api-contract.e2e-spec.ts` — Full REST contract coverage: implemented routes vs OpenAPI parity, API-key security contract, and DTO body-type enforcement
 >
-> All unit tests run in CI (`npm test`). E2E tests (`npm run test:e2e`) run in CI for bootstrap and health behaviour changes.
+> All unit tests run in CI (`npm test`). E2E tests (`npm run test:e2e`) include REST contract checks to catch breaking API changes before merge.
 
 ---
 

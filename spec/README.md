@@ -60,3 +60,10 @@ The validator is warning-oriented and does not block CI by default.
 - `spec/features/SPEC-impl-004-webhooks-queue-idempotency-and-hooks.md`
 - `spec/features/SPEC-impl-005-contacts-groups-labels-channels-catalog-and-status.md`
 - `spec/features/SPEC-impl-006-platform-observability-events-plugins-and-ops.md`
+
+## Active QA Contract Pack
+
+- `spec/features/SPEC-qa-001-rest-api-contract-testing.md`
+- `spec/designs/TD-qa-001-rest-api-contract-testing.md`
+- `spec/plans/PLAN-qa-001-rest-api-contract-testing.md`
+- `spec/acceptance/AC-qa-001-rest-api-contract-testing.md`
