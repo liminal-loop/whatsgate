@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License"/>
   <img src="https://img.shields.io/badge/node-26-brightgreen.svg" alt="Node"/>
   <img src="https://img.shields.io/badge/NestJS-11.x-red.svg" alt="NestJS"/>
-  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6.svg" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/TypeScript-5.9.x-3178C6.svg" alt="TypeScript"/>
 </p>
 
 ---
@@ -70,7 +70,7 @@ These documents track the current implemented development state only. Planning-o
 
 ```bash
 # Clone repository
-git clone https://github.com/rmyndharis/whatsgate.git
+git clone https://github.com/liminal-loop/whatsgate.git
 cd whatsgate
 
 # Install & configure

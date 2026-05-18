@@ -28,12 +28,12 @@
   </a>
   <img src="https://img.shields.io/badge/test%20reports-CTRF%20Github%20Reporter-0a7ea4.svg" alt="CTRF Test Reports"/>
   <img src="https://img.shields.io/badge/coverage-LCOV%20PR%20Reports-2ea44f.svg" alt="Coverage Reports"/>
-  <img src="https://img.shields.io/badge/version-0.1.5-blue.svg" alt="Version"/>
+  <img src="https://img.shields.io/badge/version-0.0.1-blue.svg" alt="Version"/>
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License"/>
   <img src="https://img.shields.io/badge/node-26-current-brightgreen.svg" alt="Node"/>
   <img src="https://img.shields.io/badge/NestJS-11.x-red.svg" alt="NestJS"/>
   <img src="https://img.shields.io/badge/self--hosted-ready-brightgreen.svg" alt="Self-Hosted"/>
-  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6.svg" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/TypeScript-5.9.x-3178C6.svg" alt="TypeScript"/>
 </p>
 
 ---
@@ -104,7 +104,7 @@ Built on a modular architecture, WhatsGate uses **PostgreSQL as the single sourc
 
 ```bash
 # Clone repository
-git clone https://github.com/rmyndharis/whatsgate.git
+git clone https://github.com/liminal-loop/whatsgate.git
 cd whatsgate
 
 # Install dependencies
@@ -116,7 +116,7 @@ cp .env.example .env
 # For v1 initialization ensure DATABASE_SYNCHRONIZE=true
 
 # Start the API
-npm run dev
+npm run start:dev
 
 # Access
 # API: http://localhost:2785/api
@@ -130,7 +130,7 @@ npm run dev
 WhatsGate is a standard Node.js application — deploy it anywhere Node.js runs.
 
 ```bash
-git clone https://github.com/rmyndharis/whatsgate.git
+git clone https://github.com/liminal-loop/whatsgate.git
 cd whatsgate
 npm ci
 
@@ -299,10 +299,10 @@ See [LICENSE](./LICENSE) for details.
 
 **WhatsGate** – WhatsApp Gateway for APIs, Webhooks, and Automation
 
-[📖 Documentation](./docs/README.md) · [🔌 API Docs](http://localhost:2785/api/docs) · [🐛 Report Bug](https://github.com/rmyndharis/whatsgate/issues) · [💡 Request Feature](https://github.com/rmyndharis/whatsgate/issues)
+[📖 Documentation](./docs/README.md) · [🔌 API Docs](http://localhost:2785/api/docs) · [🐛 Report Bug](https://github.com/liminal-loop/whatsgate/issues) · [💡 Request Feature](https://github.com/liminal-loop/whatsgate/issues)
 
 <br/>
 
-<sub>Made with ❤️ by <a href="https://github.com/rmyndharis">Yudhi Armyndharis</a> and the WhatsGate Community</sub>
+<sub>Made with ❤️</sub>
 
 </div>
