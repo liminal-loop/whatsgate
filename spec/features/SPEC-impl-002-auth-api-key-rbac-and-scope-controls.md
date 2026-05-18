@@ -19,6 +19,7 @@ The system implements API key authentication with role hierarchy, key lifecycle 
 - `src/modules/auth/auth.service.ts`
 - `src/modules/auth/guards/api-key.guard.ts`
 - `src/modules/auth/entities/api-key.entity.ts`
+- `src/main.ts`
 
 ## Implemented API Surface
 
@@ -36,6 +37,7 @@ The system implements API key authentication with role hierarchy, key lifecycle 
 - On first startup, a secure default admin key is generated and logged.
 - Roles are hierarchical: `viewer < operator < admin`.
 - Guard accepts `X-API-Key` and `Authorization: Bearer` formats.
+- OpenAPI contract defines `X-API-Key` as the primary security scheme for protected REST operations.
 - IP restrictions support exact values and IPv4 CIDR matching.
 - Restricted keys fail closed when required `clientIp` or `sessionId` is missing.
 - Usage metadata is updated (`lastUsedAt`, `usageCount`) on successful validation.

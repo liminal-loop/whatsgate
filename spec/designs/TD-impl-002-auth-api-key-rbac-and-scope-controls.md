@@ -17,6 +17,7 @@ Authentication is enforced by `ApiKeyGuard`, which delegates validation to `Auth
 - `ApiKeyGuard`: key extraction from headers, client IP normalization, session context forwarding.
 - `AuthController`: admin key management endpoints.
 - `AuthValidateController`: simple key validity probe endpoint.
+- `bootstrap (main.ts)`: OpenAPI security scheme and global `X-API-Key` requirement for protected REST APIs.
 
 ## Control Model
 
