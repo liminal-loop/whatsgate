@@ -25,3 +25,17 @@ If private reporting is not available, open a confidential report by creating a 
 
 - Do not disclose the issue publicly before a fix is available.
 - After remediation, coordinated disclosure and release notes will be published.
+
+## Maintainer Protection Modes
+
+For repositories that transition from single-maintainer to team-maintainer, branch protection profiles are versioned in this repository:
+
+- Solo profile: .github/policies/branch-protection.solo.json
+- Team profile: .github/policies/branch-protection.team.json
+
+Use the helper script to apply one of the profiles:
+
+- PowerShell: ./tools/github/apply-branch-protection.ps1 -Mode solo
+- PowerShell: ./tools/github/apply-branch-protection.ps1 -Mode team
+
+Both profiles keep required CI checks and conversation resolution enabled. The team profile additionally enforces code-owner reviews and approval from someone other than the last pusher.

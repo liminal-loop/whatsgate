@@ -20,7 +20,6 @@ describe('PostgreSQL integration (testcontainers)', () => {
   });
 
   beforeAll(async () => {
-    process.env.TESTCONTAINERS_RYUK_DISABLED = 'true';
     container = await new PostgreSqlContainer('postgres:16-alpine').start();
 
     dataSource = new DataSource(

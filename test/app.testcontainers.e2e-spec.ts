@@ -15,7 +15,6 @@ describeIf('App (e2e, testcontainers)', () => {
   let container: StartedPostgreSqlContainer | null = null;
 
   beforeAll(async () => {
-    process.env.TESTCONTAINERS_RYUK_DISABLED = 'true';
     container = await new PostgreSqlContainer('postgres:16-alpine').start();
 
     process.env.DATABASE_HOST = container.getHost();

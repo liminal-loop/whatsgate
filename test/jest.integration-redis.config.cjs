@@ -3,6 +3,8 @@ const base = require('./jest.base.config.cjs');
 module.exports = {
   ...base,
   rootDir: '..',
+  setupFiles: ['<rootDir>/test/testcontainers.session-setup.cjs'],
+  globalTeardown: '<rootDir>/test/testcontainers.global-teardown.cjs',
   testMatch: ['<rootDir>/test/integration/redis/**/*.integration-spec.ts'],
   collectCoverageFrom: ['<rootDir>/test/integration/redis/redis-probe.ts'],
   coverageDirectory: '<rootDir>/coverage/integration-redis',
