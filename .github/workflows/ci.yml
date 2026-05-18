@@ -214,6 +214,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: [unit, contract, integration-db, integration-redis, e2e-critical]
     if: always()
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -229,6 +232,32 @@ jobs:
 
       - name: Merge CTRF reports
         run: npm run report:tests:aggregate
+
+      - name: Publish human-readable test report
+        uses: ctrf-io/github-test-reporter@1a5c600d1dc0f102d6492b747f34d45ed4d26eea # v1
+        if: always()
+        with:
+          report-path: ./artifacts/ci/**/*.ctrf.json
+          summary-report: true
+          github-report: true
+          pull-request: true
+          update-comment: true
+          comment-tag: ${{ github.workflow }}-${{ github.job }}-tests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup LCOV
+        uses: hrishikesh-kadam/setup-lcov@9c4c3fa1c712097933f8772c19b2d1f6d182f2d5 # v1
+
+      - name: Publish coverage report
+        uses: zgosalvez/github-actions-report-lcov@eda775f552bfb2bffbdedea26f19dfb8c24a1648 # v4
+        if: always()
+        with:
+          coverage-files: artifacts/ci/**/lcov.info
+          artifact-name: code-coverage-report
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          update-comment: true
+          title-prefix: WhatsGate CI
 
       - name: Upload overall test report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
