@@ -241,7 +241,7 @@ jobs:
         run: npm run report:tests:aggregate
 
       - name: Publish human-readable test report
-        uses: ctrf-io/github-test-reporter@1a5c600d1dc0f102d6492b747f34d45ed4d26eea # v1
+        uses: ctrf-io/github-test-reporter@0f299074936c32ccaab5be5230511f6b2b9080aa # v1
         if: always()
         with:
           report-path: ./artifacts/ci/**/*.ctrf.json
@@ -265,7 +265,7 @@ jobs:
           grep -v -E '^(BRDA|BRF|BRH):' artifacts/ci/unit-artifacts/coverage/unit/lcov.info > artifacts/ci/unit-artifacts/coverage/unit/lcov.report.info
 
       - name: Publish coverage report
-        uses: zgosalvez/github-actions-report-lcov@eda775f552bfb2bffbdedea26f19dfb8c24a1648 # v4
+        uses: zgosalvez/github-actions-report-lcov@54f6f672783e0322d7b563dcb051fbc610c6c636 # v7.0.11
         if: always()
         with:
           coverage-files: artifacts/ci/unit-artifacts/coverage/unit/lcov.report.info
