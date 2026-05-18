@@ -11,6 +11,7 @@ out/
 
 # Testing
 coverage/
+artifacts/
 
 # Environment
 .env

@@ -28,11 +28,45 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm test -- --coverage
+      - name: Run unit tests
+        run: npm run test:unit:ci
+
+      - name: Run API contract tests
+        run: npm run test:contract:ci
+
+      - name: Run DB integration tests
+        run: npm run test:integration:db:ci
+
+      - name: Run Redis integration tests
+        run: npm run test:integration:redis:ci
+
+      - name: Ensure local data directory exists
+        run: mkdir -p data
+
+      - name: Run critical e2e tests
+        run: npm run test:e2e:critical:ci
+
+      - name: Aggregate test reports
+        run: npm run report:tests:aggregate
+
+      - name: Generate CycloneDX SBOM
+        run: |
+          mkdir -p artifacts/sbom
+          npm sbom --sbom-format cyclonedx --omit dev > artifacts/sbom/sbom.cdx.json
 
       - name: Build
         run: npm run build
+
+      - name: Upload release evidence artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: release-evidence
+          path: |
+            artifacts/reports/overall.ctrf.json
+            artifacts/reports/overall-summary.md
+            artifacts/sbom/sbom.cdx.json
+          retention-days: 14
 
   # ──── Create GitHub Release ───────────────────────────────────────
   release:
@@ -62,12 +96,22 @@ jobs:
           echo "$NOTES" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
+      - name: Download release evidence artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-evidence
+          path: artifacts/release
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3
         with:
           tag_name: ${{ github.ref_name }}
           name: v${{ steps.version.outputs.VERSION }}
           body: ${{ steps.changelog.outputs.NOTES }}
+          files: |
+            artifacts/release/overall.ctrf.json
+            artifacts/release/overall-summary.md
+            artifacts/release/sbom.cdx.json
           draft: false
           prerelease: ${{ contains(github.ref_name, '-rc') || contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') }}
         env:

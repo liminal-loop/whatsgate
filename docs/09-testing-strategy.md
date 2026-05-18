@@ -10,15 +10,64 @@ For new features, test planning should trace back to SDD acceptance criteria doc
 
 ## Implementation Status
 
-> **Current Status: v1 Baseline Coverage**
+> **Current Status: v1 CI-overhauled Multi-Suite Strategy**
 >
-> Current codebase includes a meaningful unit and e2e baseline that gates CI.
+> Test execution is now split into explicit suites with dedicated CI jobs and artifacts.
 >
 > | Test Type | Target | v1 Status |
 > |-----------|--------|-----------|
-> | Unit Tests | > 80% coverage | Active — key modules covered |
-> | E2E Tests | Critical paths | Health endpoints covered via `test/app.e2e-spec.ts`; optional Docker suite via `test/app.testcontainers.e2e-spec.ts` |
-> | Contract Tests | 100% REST operation coverage | Active — route, OpenAPI, security, and DTO contract checks via `test/rest-api-contract.e2e-spec.ts` |
+> | Unit Tests | > 80% coverage threshold | Active — `test/jest.unit.config.cjs` |
+> | Contract Tests | 100% REST operation parity | Active — `test/rest-api-contract.e2e-spec.ts` |
+> | DB Integration | 100% target scope coverage | Active — Postgres Testcontainers + `test/integration/db/db-probe.ts` |
+> | Redis Integration | 100% target scope coverage | Active — Redis Testcontainers + `test/integration/redis/redis-probe.ts` |
+> | E2E Critical | REST flows with DB+Redis | Active — `test/e2e-critical.e2e-spec.ts` |
+
+### Suite Commands
+
+- `npm run test:unit`
+- `npm run test:contract`
+- `npm run test:integration:db`
+- `npm run test:integration:redis`
+- `npm run test:e2e:critical`
+
+### CI Commands (with CTRF output)
+
+- `npm run test:unit:ci`
+- `npm run test:contract:ci`
+- `npm run test:integration:db:ci`
+- `npm run test:integration:redis:ci`
+- `npm run test:e2e:critical:ci`
+
+### Coverage Gates
+
+- Unit suite threshold: branches/functions/lines/statements >= 80%.
+- Contract suite parity gate: implemented routes must exactly equal OpenAPI operations (100%).
+- DB integration threshold: branches/functions/lines/statements = 100% for DB probe scope.
+- Redis integration threshold: branches/functions/lines/statements = 100% for Redis probe scope.
+
+### Test Execution Architecture
+
+- Local and CI both use suite-specific Jest configs under `test/` to isolate scope and thresholds.
+- CI executes each suite in a separate job (`unit`, `contract`, `integration-db`, `integration-redis`, `e2e-critical`) to keep feedback focused and parallelizable.
+- Each CI suite emits raw Jest JSON plus normalized CTRF JSON via `tools/testing/run-jest-with-ctrf.mjs`.
+- `report-aggregate` downloads all suite artifacts and merges CTRF into a single report via `tools/testing/merge-ctrf.mjs`.
+- `build` is blocked on all test jobs to ensure release artifacts are only produced after all quality gates pass.
+- `sbom` runs independently and publishes a CycloneDX artifact for supply-chain traceability.
+
+### CI Artifacts
+
+- Per-suite CTRF JSON: `artifacts/ctrf/*.ctrf.json`
+- Per-suite raw Jest JSON: `artifacts/ctrf/*.jest.json`
+- Coverage: `coverage/unit/`, `coverage/integration-db/`, `coverage/integration-redis/`
+- Aggregate report: `artifacts/reports/overall.ctrf.json` and `artifacts/reports/overall-summary.md`
+- SBOM: `artifacts/sbom/sbom.cdx.json`
+
+### Critical E2E Use Cases
+
+- `E2E-CRIT-001`: bootstrap AppModule against PostgreSQL and Redis Testcontainers.
+- `E2E-CRIT-002`: health endpoint returns healthy status in fully wired runtime.
+- `E2E-CRIT-003`: default seeded API key validates successfully over REST (`POST /api/auth/validate`).
+- `E2E-CRIT-004`: authenticated infra status verifies DB and Redis connectivity (`GET /api/infra/status`).
 >
 > **v1 test files:**
 > - `src/common/services/logger.service.spec.ts` — Logger functionality
@@ -32,6 +81,9 @@ For new features, test planning should trace back to SDD acceptance criteria doc
 > - `test/app.e2e-spec.ts` — Health module e2e (`/api/health`, `/api/health/live`, `/api/health/ready`)
 > - `test/app.testcontainers.e2e-spec.ts` — Optional Docker-backed e2e suite (gated by `RUN_TESTCONTAINERS_E2E=true`)
 > - `test/rest-api-contract.e2e-spec.ts` — Full REST contract coverage: implemented routes vs OpenAPI parity, API-key security contract, and DTO body-type enforcement
+> - `test/integration/db/postgres.integration-spec.ts` — PostgreSQL integration validation with Testcontainers
+> - `test/integration/redis/redis.integration-spec.ts` — Redis integration validation with Testcontainers
+> - `test/e2e-critical.e2e-spec.ts` — Critical REST flows with DB+Redis Testcontainers
 >
 > All unit tests run in CI (`npm test`). E2E tests (`npm run test:e2e`) include REST contract checks to catch breaking API changes before merge.
 

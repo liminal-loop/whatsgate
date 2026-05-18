@@ -18,11 +18,22 @@
     "start:prod": "node dist/main",
     "dev": "npm run start:dev",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test": "npm run test:unit",
+    "test:watch": "npm run test:unit -- --watch",
+    "test:cov": "npm run test:unit -- --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --config ./test/jest.unit.config.cjs --runInBand",
+    "test:unit": "jest --config ./test/jest.unit.config.cjs",
+    "test:contract": "jest --config ./test/jest.contract.config.cjs",
+    "test:integration:db": "jest --config ./test/jest.integration-db.config.cjs",
+    "test:integration:redis": "jest --config ./test/jest.integration-redis.config.cjs",
+    "test:e2e:critical": "jest --config ./test/jest.e2e-critical.config.cjs",
+    "test:e2e": "npm run test:e2e:critical",
+    "test:unit:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite unit --config ./test/jest.unit.config.cjs --coverage",
+    "test:contract:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite contract --config ./test/jest.contract.config.cjs",
+    "test:integration:db:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite integration-db --config ./test/jest.integration-db.config.cjs --coverage",
+    "test:integration:redis:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite integration-redis --config ./test/jest.integration-redis.config.cjs --coverage",
+    "test:e2e:critical:ci": "node ./tools/testing/run-jest-with-ctrf.mjs --suite e2e-critical --config ./test/jest.e2e-critical.config.cjs",
+    "report:tests:aggregate": "node ./tools/testing/merge-ctrf.mjs ./artifacts/ci ./artifacts/reports",
     "sdd:validate": "node tools/sdd/validate-sdd.mjs"
   },
   "dependencies": {
@@ -62,6 +73,8 @@
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.1.21",
+    "@testcontainers/postgresql": "^11.14.0",
+    "@testcontainers/redis": "^11.14.0",
     "@types/archiver": "^7.0.0",
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
@@ -85,30 +98,5 @@
     "tsconfig-paths": "^4.2.0",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.56.0"
-  },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
-    "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
-    },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s"
-    ],
-    "coverageDirectory": "../coverage",
-    "coverageThreshold": {
-      "global": {
-        "branches": 10,
-        "functions": 12,
-        "lines": 15,
-        "statements": 15
-      }
-    },
-    "testEnvironment": "node"
   }
 }
