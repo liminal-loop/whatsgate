@@ -73,11 +73,52 @@ jobs:
             artifacts/sbom/sbom.cdx.json
           retention-days: 14
 
+  publish-npm:
+    name: Publish npm Artifact (GitHub Packages)
+    runs-on: ubuntu-latest
+    needs: [test]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Setup Node.js for GitHub Packages
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+
+      - name: Validate tag matches package version
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "v${PKG_VERSION}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version v${PKG_VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Set package scope from repository owner
+        run: |
+          OWNER_LOWER="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          npm pkg set name="@${OWNER_LOWER}/whatsgate"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build package
+        run: npm run build
+
+      - name: Publish package to GitHub Packages
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   # ──── Create GitHub Release ───────────────────────────────────────
   release:
     name: GitHub Release
     runs-on: ubuntu-latest
-    needs: [test]
+    needs: [test, publish-npm]
     permissions:
       contents: write
     steps:
