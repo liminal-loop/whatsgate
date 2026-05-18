@@ -314,7 +314,7 @@ jobs:
     name: Publish npm Dev Artifact (GitHub Packages)
     runs-on: ubuntu-latest
     needs: [lint, unit, contract, integration-db, integration-redis, e2e-critical, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
     permissions:
       contents: read
       packages: write
