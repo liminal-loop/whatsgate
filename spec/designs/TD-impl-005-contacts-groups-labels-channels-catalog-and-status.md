@@ -1,4 +1,4 @@
-# TD-impl-005 - Contacts, Groups, Labels, Channels, Catalog, Status APIs (As-Built)
+# TD-impl-005 - Contacts, Groups, Labels, Channels, Status APIs (As-Built)
 
 ## Metadata
 
@@ -9,12 +9,11 @@
 
 ## Design Overview
 
-Domain controllers expose session-scoped WhatsApp capabilities by delegating to engine abstractions through `SessionService` and module services (for catalog/status where applicable).
+Domain controllers expose session-scoped WhatsApp capabilities by delegating to engine abstractions through `SessionService` and module services.
 
 ## Key Components
 
 - `ContactController`, `GroupController`, `LabelController`, `ChannelController`.
-- `CatalogController` + `CatalogService`.
 - `StatusController` + `StatusService`.
 
 ## Execution Model

@@ -1,6 +1,14 @@
 import { Controller, Get, Post, Delete, Param, Body } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsString } from 'class-validator';
 import { SessionService } from '../session/session.service';
+
+class AddChatLabelDto {
+  @ApiProperty({ description: 'Label ID to add' })
+  @IsString()
+  @IsNotEmpty()
+  labelId: string;
+}
 
 @ApiTags('labels')
 @Controller('sessions/:sessionId/labels')
@@ -64,15 +72,7 @@ export class LabelController {
   @ApiOperation({ summary: 'Add a label to a chat' })
   @ApiParam({ name: 'sessionId', description: 'Session ID' })
   @ApiParam({ name: 'chatId', description: 'Chat ID' })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        labelId: { type: 'string', description: 'Label ID to add' },
-      },
-      required: ['labelId'],
-    },
-  })
+  @ApiBody({ type: AddChatLabelDto })
   @ApiResponse({
     status: 200,
     description: 'Label added to chat',
@@ -80,7 +80,7 @@ export class LabelController {
   async addLabelToChat(
     @Param('sessionId') sessionId: string,
     @Param('chatId') chatId: string,
-    @Body() body: { labelId: string },
+    @Body() body: AddChatLabelDto,
   ) {
     const engine = this.getEngine(sessionId);
     await engine.addLabelToChat(chatId, body.labelId);

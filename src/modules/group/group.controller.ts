@@ -1,22 +1,41 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiProperty } from '@nestjs/swagger';
+import { ArrayNotEmpty, IsArray, IsNotEmpty, IsString } from 'class-validator';
 import { SessionService } from '../session/session.service';
 
 // DTOs
 class CreateGroupDto {
+  @ApiProperty({ description: 'Group name' })
+  @IsString()
+  @IsNotEmpty()
   name: string;
+
+  @ApiProperty({ description: 'Participant IDs/phone numbers', type: [String] })
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
   participants: string[];
 }
 
 class ParticipantsDto {
+  @ApiProperty({ description: 'Participant IDs/phone numbers', type: [String] })
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
   participants: string[];
 }
 
 class GroupSubjectDto {
+  @ApiProperty({ description: 'New group subject/name' })
+  @IsString()
+  @IsNotEmpty()
   subject: string;
 }
 
 class GroupDescriptionDto {
+  @ApiProperty({ description: 'New group description' })
+  @IsString()
+  @IsNotEmpty()
   description: string;
 }
 

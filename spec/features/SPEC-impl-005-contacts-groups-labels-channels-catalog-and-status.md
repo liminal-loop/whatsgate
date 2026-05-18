@@ -1,4 +1,4 @@
-# SPEC-impl-005 - Contacts, Groups, Labels, Channels, Catalog and Status APIs (Implemented)
+# SPEC-impl-005 - Contacts, Groups, Labels, Channels and Status APIs (Implemented)
 
 ## Metadata
 
@@ -10,7 +10,7 @@
 
 ## Summary
 
-The API exposes multiple domain modules over active sessions: contacts, groups, labels, channels/newsletters, catalog/product messaging, and WhatsApp status operations.
+The API exposes multiple domain modules over active sessions: contacts, groups, labels, channels/newsletters, and WhatsApp status operations.
 
 ## Source of Truth
 
@@ -18,7 +18,6 @@ The API exposes multiple domain modules over active sessions: contacts, groups, 
 - `src/modules/group/group.controller.ts`
 - `src/modules/label/label.controller.ts`
 - `src/modules/channel/channel.controller.ts`
-- `src/modules/catalog/catalog.controller.ts`
 - `src/modules/status/status.controller.ts`
 
 ## Implemented API Surface (Highlights)
@@ -36,8 +35,6 @@ The API exposes multiple domain modules over active sessions: contacts, groups, 
   - Label listing/details and add/remove labels on chat.
 - Channels:
   - List/get/subscription/unsubscription and message retrieval.
-- Catalog:
-  - Catalog info, product list/detail, send product, send catalog message.
 - Status:
   - Read statuses, read contact statuses, post text/image/video status, delete own status.
 
@@ -54,5 +51,5 @@ The API exposes multiple domain modules over active sessions: contacts, groups, 
 
 ## Known Constraints
 
-- Certain capabilities (labels/channels/catalog/status) depend on WhatsApp account type and engine support.
+- Certain capabilities (labels/channels/status) depend on WhatsApp account type and engine support.
 - Error handling in some controllers throws generic errors when session/target not found.

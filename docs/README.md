@@ -175,7 +175,7 @@ socket.on('message', msg => {
 | Rate Limiting                   | Ready                         |
 | Audit Logging                   | Ready                         |
 | Groups / Contacts / Labels API  | Ready                         |
-| Channels / Status / Catalog API | Experimental (engine-limited) |
+| Channels / Status API           | Experimental (engine-limited) |
 | Queue-based Webhook Retries     | Optional (QUEUE_ENABLED=true) |
 | TypeScript/Python SDKs          | Preview (source in repository)|
 

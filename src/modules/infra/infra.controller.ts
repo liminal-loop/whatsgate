@@ -1,8 +1,9 @@
 import { Controller, Get, Put, Post, Body, BadRequestException, InternalServerErrorException } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiProperty } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { IsNotEmpty, IsString } from 'class-validator';
 import { Public, RequireRole } from '../auth/decorators/auth.decorators';
 import { ApiKeyRole } from '../auth/entities/api-key.entity';
 import { EngineFactory } from '../../engine/engine.factory';
@@ -59,6 +60,13 @@ interface SaveConfigDto {
     sessionDataPath?: string;
     browserArgs?: string;
   };
+}
+
+class ImportStorageDto {
+  @ApiProperty({ description: 'Absolute or relative path to tar.gz file inside data directory' })
+  @IsString()
+  @IsNotEmpty()
+  filePath: string;
 }
 
 // Database migration types for export/import
@@ -613,10 +621,10 @@ export class InfraController {
   @Post('storage/import')
   @RequireRole(ApiKeyRole.ADMIN)
   @ApiOperation({ summary: 'Import storage files from tar.gz' })
-  @ApiBody({ description: 'Path to tar.gz file to import' })
+  @ApiBody({ type: ImportStorageDto, description: 'Path to tar.gz file to import' })
   @ApiResponse({ status: 200, description: 'Import result' })
   async importStorage(
-    @Body() body: { filePath: string },
+    @Body() body: ImportStorageDto,
   ): Promise<{ imported: boolean; count: number; storageType: string }> {
     try {
       const { filePath } = body;
