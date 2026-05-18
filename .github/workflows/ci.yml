@@ -239,8 +239,12 @@ jobs:
         with:
           report-path: ./artifacts/ci/**/*.ctrf.json
           summary-report: true
+          suite-list-report: true
           github-report: true
           pull-request: true
+          group-by: suite
+          always-group-by: true
+          report-order: summary-report,suite-list-report,failed-report,flaky-report,test-report
           update-comment: true
           comment-tag: ${{ github.workflow }}-${{ github.job }}-tests
         env:
