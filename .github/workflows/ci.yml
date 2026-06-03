@@ -265,7 +265,7 @@ jobs:
           grep -v -E '^(BRDA|BRF|BRH):' artifacts/ci/unit-artifacts/coverage/unit/lcov.info > artifacts/ci/unit-artifacts/coverage/unit/lcov.report.info
 
       - name: Publish coverage report
-        uses: zgosalvez/github-actions-report-lcov@54f6f672783e0322d7b563dcb051fbc610c6c636 # v7.0.11
+        uses: zgosalvez/github-actions-report-lcov@84f16a83ae03e846a4c697bd75cae3f94fa9f426 # v7.0.12
         if: always()
         with:
           coverage-files: artifacts/ci/unit-artifacts/coverage/unit/lcov.report.info
